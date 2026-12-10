@@ -63,6 +63,16 @@ Live site: https://asaphuclouvain.github.io/system-design-flows/
 - Real-time analytics: clickstream to live dashboard
 - Distributed key-value store (Dynamo-style)
 
+**Databases & replication** (new)
+
+- Distributed lock with a lease and fencing tokens
+
+The list above is a sample; the home page lists all 91 flows.
+
+## Sources
+
+Each flow ends with References: the primary sources (RFCs, vendor docs, papers) it was checked against, and, under Books, the textbook chapter where the idea is taught (Kleppmann's *Designing Data-Intensive Applications*, Xu's *System Design Interview* volumes 1 and 2, Tanenbaum & Wetherall's *Computer Networks*, Hohpe & Woolf, the Google SRE book). The book chapters live in `src/books.js`.
+
 
 ## Run it
 
@@ -74,7 +84,7 @@ Open `dist/system-design-flows.html` in a browser. It is one self-contained file
 python3 build.py
 ```
 
-This inlines `src/template.html`, `src/app.css`, `src/data.js`, `src/glossary.js`, every file in `src/flows/` and `src/app.js` into `dist/system-design-flows.html`.
+This inlines `src/template.html`, `src/app.css`, `src/data.js`, `src/glossary.js`, every file in `src/flows/`, `src/books.js` and `src/app.js` into `dist/system-design-flows.html`.
 
 ## Add or edit a flow
 

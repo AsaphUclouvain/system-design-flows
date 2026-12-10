@@ -123,9 +123,9 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-phead small{font:11px var(--mono);color:var(--muted)}
 #pc{max-height:300px;overflow:auto;margin:0;padding:6px 0;font-size:12px;line-height:1.55}
 #pc code{display:block}
-#pc .pl{display:block;padding:0 10px 0 0;border-left:3px solid transparent;cursor:pointer;white-space:pre}
+#pc .pl{display:block;padding:0 10px 0 0;cursor:pointer;white-space:pre}
 #pc .pl i{display:inline-block;width:30px;text-align:right;padding-right:10px;font-style:normal;color:var(--muted);opacity:.7;user-select:none}
-#pc .pl.on{background:color-mix(in srgb,var(--kc) 18%,transparent);border-left-color:var(--kc)}
+#pc .pl.on{background:color-mix(in srgb,var(--kc) 18%,transparent)}
 #pc .pl.on i{color:var(--kc);opacity:1;font-weight:700}
 #pc .pl.done{opacity:.6}
 .sd-box{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow)}
@@ -202,7 +202,7 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-fields dt{font:600 12.5px/1.5 var(--mono);color:var(--ink);background:var(--code-bg);border:1px solid var(--rule);padding:1px 7px;border-radius:6px;align-self:start;max-width:46vw;overflow-wrap:anywhere}
 .sd-fields dd{margin:0;color:var(--ink2)}
 .sd-note{font-size:13px;color:var(--muted);margin-top:10px}
-.sd-fail{border-left:3px solid var(--k-cache);background:color-mix(in srgb,var(--k-cache) 7%,var(--panel));padding:12px 14px;border-radius:0 10px 10px 0;color:var(--ink2)}
+.sd-fail{border:1px solid color-mix(in srgb,var(--k-cache) 35%,transparent);background:color-mix(in srgb,var(--k-cache) 7%,var(--panel));padding:12px 14px;border-radius:10px;color:var(--ink2)}
 .sd-fail p:last-child{margin:0}
 
 /* inline references */
@@ -351,6 +351,8 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-verify .unc{border-style:dashed}
 @media (max-width:760px){.sd-verify{grid-template-columns:1fr}}
 #pc{position:relative}
+
+.sd-books-h{font-size:14px;margin:18px 0 6px;color:var(--ink)}.sd-books{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.55}.sd-books li{margin:3px 0}
 
 </style>
 </head>
@@ -16528,6 +16530,208 @@ rebuild: replay(log from 0) -> same balances`,
   }
 });
 
+flow({
+  id: 'distributed-lock-fencing',
+  title: 'Distributed lock with a lease and fencing tokens',
+  category: 'Databases & replication',
+  tags: ['SET NX PX', 'Lease / TTL', 'Safe release (compare-and-delete)', 'GC pause', 'Fencing token', 'Redlock debate'],
+  summary: 'Two invoice workers must never write the same file at once. Each takes a lock in Redis with a TTL. Then worker 1 freezes in a long GC pause, its lease runs out, worker 2 takes the lock, and worker 1 wakes up still believing it holds it. Follows Martin Kleppmann\'s example: why a lease alone is not enough, and how a fencing token makes the storage reject the stale write.',
+  requirements: {
+    functional: ['Only one worker at a time may rewrite invoice-42.pdf.', 'A crashed worker must not hold the lock forever.', 'A worker may only release its own lock.'],
+    nonFunctional: ['Correctness must not depend on timing: pauses and network delays can be arbitrarily long.', 'Lock operations take one round trip in the common case.']
+  },
+  grid: { cols: 4, rows: 3 },
+  nodes: [
+    { id: 'w1', label: 'Worker 1', sub: 'JVM, may pause', kind: 'worker', icon: 'cpu', x: 1, y: 0, desc: 'Renders invoices. Runs on a JVM, so a stop-the-world garbage collection can freeze it without warning.' },
+    { id: 'w2', label: 'Worker 2', sub: 'same job, other host', kind: 'worker', icon: 'cpu', x: 1, y: 2, desc: 'A second copy of the same worker, for availability. It competes for the same lock.' },
+    { id: 'lock', label: 'Redis', sub: 'lock:invoice-42 + counter', kind: 'cache', icon: 'lock', x: 0, y: 1, desc: 'Holds the lock key with a TTL (the lease). For fencing, an INCR counter hands out a number that grows every time the lock is granted.' },
+    { id: 'store', label: 'Object storage', sub: 'checks tokens', kind: 'storage', icon: 'box', x: 3, y: 1, desc: 'Where invoice-42.pdf lives. With fencing, it remembers the highest token it has accepted for each object and rejects lower ones.' }
+  ],
+  pseudo: `
+# acquire: one atomic command, unique value, expiry
+def acquire(name, me):
+    ok = redis.set("lock:" + name, me, nx=True, px=30000)
+    if not ok: return None
+    return redis.incr("fence:" + name)      # fencing token, always grows
+
+# release: delete only if the value is still mine (Lua, atomic)
+RELEASE = 'if redis.call("get",KEYS[1]) == ARGV[1] then return redis.call("del",KEYS[1]) else return 0 end'
+
+def write_invoice(name, me):
+    token = acquire(name, me)
+    if token is None: return
+    pdf = render(name)                      # a long GC pause can happen here
+    storage.put(name, pdf, fence=token)     # storage rejects token < highest seen
+    redis.eval(RELEASE, ["lock:" + name], [me])
+
+# storage side
+def put(name, data, fence):
+    if fence < highest[name]: raise Rejected
+    highest[name] = fence; save(name, data)`,
+  steps: [
+    {
+      from: 'w1', to: 'lock', label: 'SET lock:invoice-42 w1-8f3a NX PX 30000 → OK', pc: ['def acquire', 'redis.set'],
+      title: 'Worker 1 takes the lock with a 30-second lease',
+      caption: 'One atomic command: set the key only if it does not exist (NX) and make it expire after 30,000 ms (PX). The value is a random string unique to this request.',
+      text: ['The expiry is what stops a crashed worker from holding the lock forever. The random value is what later lets worker 1 delete only its own lock, never somebody else\'s.', 'Setting the key and its expiry in two commands (SETNX, then EXPIRE) would be wrong: a crash between them leaves a lock that never expires.'],
+      payloadKind: 'Redis command',
+      payload: { command: 'SET', key: 'lock:invoice-42', value: 'w1-8f3a', NX: true, PX: 30000, reply: 'OK' },
+      failure: ['**SETNX, then EXPIRE in a second command:** if the worker crashes between the two, the key never expires and nobody can ever take the lock again.']
+    },
+    {
+      from: 'w1', to: 'lock', label: 'INCR fence:invoice-42 → 33', pc: ['redis.incr'],
+      title: 'Worker 1 gets fencing token 33',
+      caption: 'Every time the lock is granted, a counter is incremented. Worker 1 now holds token 33 and will attach it to every write.',
+      text: ['The token is the fix this flow is about. A lease says "you may write until 30 s from now"; the token says "you are the 33rd holder", and that ordering stays true however late a message arrives.', 'Here the counter sits in the same Redis for simplicity; Kleppmann suggests ZooKeeper\'s zxid or znode version, which come from a consensus log and survive failover.'],
+      payloadKind: 'Redis command',
+      payload: { command: 'INCR', key: 'fence:invoice-42', reply: 33 }
+    },
+    {
+      from: 'w1', to: 'w1', label: 'stop-the-world GC: frozen 41 s', pc: ['pdf = render(name)'],
+      title: 'Worker 1 freezes in a garbage-collection pause',
+      caption: 'While rendering, the JVM stops every thread for a full GC. Worker 1 cannot run any code, including code that would check whether its lease is still valid.',
+      text: ['Kleppmann notes stop-the-world pauses have been known to last for minutes, and that HBase once had exactly this bug. Swapping, a paused VM or a slow network can do the same.', 'Checking "is my lock still valid?" before writing does not help: the pause can happen between the check and the write.'],
+      payloadKind: 'Event',
+      payload: { worker: 'w1', event: 'full GC', paused_ms: 41000, lease_ms: 30000, holds_token: 33 }
+    },
+    {
+      from: 'lock', to: 'lock', label: 't = 30 s: key expires', pc: ['px=30000'],
+      title: 'The lease runs out',
+      caption: 'Redis deletes lock:invoice-42 when its 30 seconds are up. As far as Redis knows, the lock is free. Worker 1 is still frozen and still thinks it owns it.',
+      text: ['Redis is behaving correctly. The problem is that the two sides measure time separately, and one of them was not running.'],
+      payloadKind: 'Event',
+      payload: { key: 'lock:invoice-42', event: 'expired', at_s: 30 }
+    },
+    {
+      from: 'w2', to: 'lock', label: 'SET … w2-c71e NX PX 30000 → OK; INCR → 34', pc: ['redis.set', 'redis.incr'],
+      title: 'Worker 2 takes the lock and gets token 34',
+      caption: 'Worker 2 tries the same SET NX, succeeds because the key is gone, and increments the counter: token 34.',
+      text: ['There are now two workers that believe they hold the lock. Mutual exclusion is already lost; what remains is to stop the damage.'],
+      payloadKind: 'Redis commands',
+      payload: { set_reply: 'OK', value: 'w2-c71e', incr_reply: 34 }
+    },
+    {
+      from: 'w2', to: 'store', label: 'PUT invoice-42.pdf fence=34 → 200', pc: ['storage.put', 'def put', 'highest[name] = fence'],
+      title: 'Worker 2 writes with token 34',
+      caption: 'The storage service sees token 34, higher than anything it has seen for this object, accepts the write and remembers 34.',
+      text: ['The storage must take part: it keeps the highest token per object and checks every write against it. Without that, the token is just a number nobody looks at.'],
+      payloadKind: 'HTTP request',
+      payload: { method: 'PUT', path: '/invoices/invoice-42.pdf', headers: { 'X-Fencing-Token': 34 }, response: '200 OK', highest_seen: 34 }
+    },
+    {
+      from: 'w1', to: 'store', label: 'wakes, PUT fence=33', pc: ['storage.put'],
+      title: 'Worker 1 wakes up and sends its stale write',
+      caption: 'The GC pause ends. Worker 1 carries on from where it stopped and sends its PDF with token 33, unaware that 41 seconds have passed.',
+      text: ['From worker 1\'s point of view nothing happened: it is in the middle of write_invoice, holding what it thinks is a valid lock.'],
+      payloadKind: 'HTTP request',
+      payload: { method: 'PUT', path: '/invoices/invoice-42.pdf', headers: { 'X-Fencing-Token': 33 } }
+    },
+    {
+      from: 'store', to: 'w1', label: '409 Conflict: token 33 < 34', pc: ['if fence < highest[name]: raise Rejected'],
+      title: 'With fencing: the stale write is rejected',
+      caption: 'The storage has already accepted token 34 for this object, so a write with 33 must come from an older lock holder. It refuses it. Worker 2\'s file is safe.',
+      text: ['This holds however long the pause or the network delay: tokens only grow, so a late message always carries a smaller number.'],
+      payloadKind: 'HTTP response',
+      payload: { status: 409, error: 'stale fencing token', got: 33, highest_seen: 34 },
+      failure: ['**Lease only, no fencing:** the storage accepts anything, so worker 1\'s older PDF overwrites worker 2\'s newer one and the data is silently wrong. The lock service did nothing wrong: a lease alone cannot give mutual exclusion when processes can pause.', '**Tokens from a single Redis without persistence:** after a restart the counter can go back below 34, and the check means nothing. Take tokens from a store that never loses them, such as a consensus system.']
+    },
+    {
+      from: 'w1', to: 'lock', label: 'EVAL release w1-8f3a → 0', pc: ['RELEASE =', 'redis.eval(RELEASE'],
+      title: 'Worker 1 tries to release, and deletes nothing',
+      caption: 'Worker 1 runs the release script with its value w1-8f3a. The key now holds w2-c71e, so the script returns 0 and worker 2\'s lock stays in place.',
+      text: ['A plain DEL here would delete worker 2\'s lock and let a third worker in. The compare-and-delete must run as one atomic step, which is why it is a Lua script (Redis 8.4 adds the DELEX command for the same thing).'],
+      payloadKind: 'Redis command',
+      payload: { command: 'EVAL', script: 'get == ARGV[1] ? del : 0', key: 'lock:invoice-42', arg: 'w1-8f3a', current_value: 'w2-c71e', reply: 0 },
+      failure: ['**Release with a plain DEL:** worker 1 deletes worker 2\'s lock, and a third worker can take it while worker 2 is still writing.']
+    }
+  ],
+  decisions: [
+    { q: 'What is the lock for?', options: [
+      { name: 'Efficiency (avoid doing the same work twice)', verdict: 'great', why: 'A single Redis with SET NX PX is enough; an occasional double run costs only time. Kleppmann\'s advice for this case.' },
+      { name: 'Correctness (two writers would corrupt data)', verdict: 'ok', why: 'Use fencing tokens checked by the storage, with tokens from a consensus system such as ZooKeeper or etcd.' },
+      { name: 'Correctness with Redlock and no fencing', verdict: 'bad', why: 'Kleppmann argues Redlock relies on timing assumptions and produces no fencing token, so it cannot stop the stale write. (Redis\'s author disputes parts of this; read both.)' } ] }
+  ],
+  refs: [
+    { label: 'Redis docs: Distributed Locks with Redis (SET NX PX, safe release, Redlock)', url: 'https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/', note: 'the exact acquire command and the release script used here.' },
+    { label: 'Martin Kleppmann: How to do distributed locking (2016)', url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html', note: 'the token 33 / 34 example, GC pauses, fencing.' },
+    { label: 'Redis docs: SET command (NX, PX options)', url: 'https://redis.io/docs/latest/commands/set/' }
+  ],
+  verify: {
+    checked: ['Acquire command "SET resource_name my_random_value NX PX 30000" and the Lua release script: Redis distributed locks page. DELEX introduced in Redis 8.4: same page.', 'Token 33 then 34, the rejected write with 33, "stop-the-world GC pauses have sometimes been known to last for several minutes", HBase had this problem, ZooKeeper zxid as a token: Kleppmann 2016.'],
+    uncertain: ['The 41-second pause, the worker names and the 409 status are illustrative.', 'Keeping the token counter in the same Redis is a teaching simplification; the post recommends a consensus-backed source.']
+  }
+});
+
+/* books.js — the textbook chapters behind each flow, kept apart from the flow data.
+   The flow files cite primary sources (RFCs, vendor docs, papers); this adds the book chapter
+   where the idea is taught, so the library reads like a bibliography. Chapter titles were checked
+   against the publishers' tables of contents. Loaded after the flows; app.js renders them
+   under "Books" in each flow's References section. */
+(function () {
+  const DDIA = (ch, t) => ({ label: `Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. ${ch} "${t}"` });
+  const X1 = (ch, t) => ({ label: `Xu, System Design Interview – An Insider's Guide, Vol. 1 (2020), ${ch ? 'ch. ' + ch + ' ' : ''}"${t}"` });
+  const X2 = (ch, t) => ({ label: `Xu & Lam, System Design Interview – An Insider's Guide, Vol. 2 (2022), ch. ${ch} "${t}"` });
+  const TAN = (sec, t) => ({ label: `Tanenbaum & Wetherall, Computer Networks, 5th ed. (Pearson, 2011), sec. ${sec} ${t}` });
+  const EIP = t => ({ label: `Hohpe & Woolf, Enterprise Integration Patterns (Addison-Wesley, 2003): ${t}` });
+  const SRE = t => ({ label: `Beyer et al., Site Reliability Engineering (O'Reilly, 2016): ${t}` });
+  const B = {
+    'notification-system': [X1(10, 'Design A Notification System')],
+    'event-driven-pipeline': [DDIA(11, 'Stream Processing'), EIP('Publish-Subscribe Channel, Competing Consumers, Dead Letter Channel')],
+    'webhook-delivery': [EIP('Guaranteed Delivery, Dead Letter Channel'), DDIA(8, 'The Trouble with Distributed Systems')],
+    'job-scheduler': [DDIA(8, 'The Trouble with Distributed Systems (process pauses, fencing tokens)'), DDIA(9, 'Consistency and Consensus (leases, locks)')],
+    'rate-limiter': [X1(4, 'Design A Rate Limiter')],
+    'url-shortener': [X1(0, 'Design A URL Shortener')],
+    'news-feed': [X1(11, 'Design A News Feed System'), DDIA(1, 'Reliable, Scalable, and Maintainable Applications (the Twitter home-timeline fan-out example)')],
+    'chat-messaging': [X1(12, 'Design A Chat System')],
+    'file-upload': [X1(15, 'Design Google Drive (block upload)')],
+    'video-streaming': [X1(14, 'Design YouTube')],
+    'search-autocomplete': [X1(13, 'Design A Search Autocomplete System')],
+    'full-text-search': [DDIA(3, 'Storage and Retrieval (full-text search and fuzzy indexes)')],
+    'ride-hailing': [X2(1, 'Proximity Service (geohash, quadtree)')],
+    'cdn-delivery': [TAN('7.5.3', 'Content Delivery Networks')],
+    'load-balancing': [SRE('ch. 19 Load Balancing at the Frontend, ch. 20 Load Balancing in the Datacenter')],
+    'saga-order': [DDIA(9, 'Consistency and Consensus (atomic commit and 2PC, and why sagas avoid it)'), DDIA(12, 'The Future of Data Systems (end-to-end idempotence)')],
+    'ticket-booking': [X2(7, 'Hotel Reservation System (overbooking, concurrency control)'), DDIA(7, 'Transactions (write skew, SELECT FOR UPDATE)')],
+    'id-generation': [X1(7, 'Design A Unique ID Generator In Distributed Systems')],
+    'leaderboard': [X2(10, 'Real-time Gaming Leaderboard')],
+    'email-delivery': [X2(8, 'Distributed Email Service')],
+    'nearby-places': [X2(1, 'Proximity Service')],
+    'multi-region': [DDIA(5, 'Replication (multi-leader across datacenters)')],
+    'web-crawler': [X1(9, 'Design A Web Crawler')],
+    'stream-analytics': [DDIA(11, 'Stream Processing (windows, event time vs processing time)'), X2(6, 'Ad Click Event Aggregation')],
+    'kv-store': [X1(0, 'Design A Key-value Store'), DDIA(5, 'Replication (leaderless, quorums)'), DDIA(6, 'Partitioning')],
+    'dns-resolution': [TAN('7.1', 'DNS — The Domain Name System')],
+    'tls-handshake': [TAN('6.5.5', 'TCP Connection Establishment'), TAN('8.9.3', 'SSL — The Secure Sockets Layer')],
+    'url-to-page': [TAN('7.3', 'The World Wide Web'), TAN('7.1', 'DNS'), TAN('6.5', 'TCP')],
+    'primary-replica': [DDIA(5, 'Replication (leaders and followers, replication lag)')],
+    'db-failover': [DDIA(5, 'Replication (handling node outages, failover)'), DDIA(8, 'The Trouble with Distributed Systems (fencing)')],
+    'multi-leader': [DDIA(5, 'Replication (multi-leader replication, conflict resolution)')],
+    'consistent-hashing': [X1(5, 'Design Consistent Hashing'), DDIA(6, 'Partitioning')],
+    'db-sharding': [DDIA(6, 'Partitioning (by key range, by hash, rebalancing, request routing)')],
+    'storage-engines': [DDIA(3, 'Storage and Retrieval (B-trees, SSTables and LSM-trees)'), { label: 'Petrov, Database Internals (O\'Reilly, 2019), Part I "Storage Engines"' }],
+    'mvcc-isolation': [DDIA(7, 'Transactions (snapshot isolation, write skew, serializability)')],
+    'raft-consensus': [DDIA(9, 'Consistency and Consensus')],
+    'caching-strategies': [X1(0, 'Scale From Zero To Millions Of Users (cache tier)')],
+    'distributed-cache': [X1(5, 'Design Consistent Hashing')],
+    'file-sync': [X1(15, 'Design Google Drive')],
+    'nearby-friends': [X2(2, 'Nearby Friends')],
+    'maps-routing': [X2(3, 'Google Maps')],
+    'message-queue': [X2(4, 'Distributed Message Queue'), DDIA(11, 'Stream Processing (partitioned logs)')],
+    'metrics-monitoring': [X2(5, 'Metrics Monitoring and Alerting System'), SRE('ch. 6 Monitoring Distributed Systems')],
+    'ad-click-aggregation': [X2(6, 'Ad Click Event Aggregation')],
+    'hotel-reservation': [X2(7, 'Hotel Reservation System')],
+    'distributed-email': [X2(8, 'Distributed Email Service')],
+    'object-storage': [X2(9, 'S3-like Object Storage')],
+    'payment-checkout': [X2(11, 'Payment System')],
+    'payment-reconciliation': [X2(11, 'Payment System')],
+    'digital-wallet': [X2(12, 'Digital Wallet')],
+    'stock-exchange': [X2(13, 'Stock Exchange')],
+    'observability-pipeline': [SRE('ch. 6 Monitoring Distributed Systems')]
+  };
+  window.SD_BOOKS = B;
+  for (const f of window.SD_FLOWS) if (B[f.id]) f.books = B[f.id];
+})();
+
 </script>
 <script>
 /* System Design Flows: the app engine. Flows themselves live in the FLOWS data (see flow({...}) calls).
@@ -16896,6 +17100,7 @@ function renderFlow(f, start) {
   if (f.refs) {
     h += '<section class="sd-sec" id="sec-refs"><h2>References</h2><p class="sub">Primary sources to go deeper. Payloads and code on this page are illustrative.</p><ol class="sd-refs">' +
       f.refs.map(r => '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + '</a>' + (r.note ? ' <span>' + esc(r.note) + '</span>' : '') + '</li>').join('') + '</ol>' +
+      (f.books && f.books.length ? '<h3 class="sd-books-h">Books</h3><ul class="sd-books">' + f.books.map(b => '<li>' + esc(b.label) + '</li>').join('') + '</ul>' : '') +
       (f.verify ? '<div class="sd-verify">' + (f.verify.checked ? '<div><h3>How this flow was checked</h3><ul class="sd-list">' + f.verify.checked.map(x => '<li>' + rich(x) + '</li>').join('') + '</ul></div>' : '') +
         (f.verify.uncertain ? '<div class="unc"><h3>Simplified or not verified</h3><ul class="sd-list">' + f.verify.uncertain.map(x => '<li>' + rich(x) + '</li>').join('') + '</ul></div>' : '') + '</div>' : '<div class="sd-verify"><div class="unc"><h3>Not checked yet</h3><ul class="sd-list"><li>This flow has not been checked line by line against its sources. Treat numbers, payloads and timings as illustrative, and use the references to verify.</li></ul></div></div>') + '</section>';
   }

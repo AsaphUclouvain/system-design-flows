@@ -114,9 +114,9 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-phead small{font:11px var(--mono);color:var(--muted)}
 #pc{max-height:300px;overflow:auto;margin:0;padding:6px 0;font-size:12px;line-height:1.55}
 #pc code{display:block}
-#pc .pl{display:block;padding:0 10px 0 0;border-left:3px solid transparent;cursor:pointer;white-space:pre}
+#pc .pl{display:block;padding:0 10px 0 0;cursor:pointer;white-space:pre}
 #pc .pl i{display:inline-block;width:30px;text-align:right;padding-right:10px;font-style:normal;color:var(--muted);opacity:.7;user-select:none}
-#pc .pl.on{background:color-mix(in srgb,var(--kc) 18%,transparent);border-left-color:var(--kc)}
+#pc .pl.on{background:color-mix(in srgb,var(--kc) 18%,transparent)}
 #pc .pl.on i{color:var(--kc);opacity:1;font-weight:700}
 #pc .pl.done{opacity:.6}
 .sd-box{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow)}
@@ -193,7 +193,7 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-fields dt{font:600 12.5px/1.5 var(--mono);color:var(--ink);background:var(--code-bg);border:1px solid var(--rule);padding:1px 7px;border-radius:6px;align-self:start;max-width:46vw;overflow-wrap:anywhere}
 .sd-fields dd{margin:0;color:var(--ink2)}
 .sd-note{font-size:13px;color:var(--muted);margin-top:10px}
-.sd-fail{border-left:3px solid var(--k-cache);background:color-mix(in srgb,var(--k-cache) 7%,var(--panel));padding:12px 14px;border-radius:0 10px 10px 0;color:var(--ink2)}
+.sd-fail{border:1px solid color-mix(in srgb,var(--k-cache) 35%,transparent);background:color-mix(in srgb,var(--k-cache) 7%,var(--panel));padding:12px 14px;border-radius:10px;color:var(--ink2)}
 .sd-fail p:last-child{margin:0}
 
 /* inline references */
@@ -342,3 +342,5 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-verify .unc{border-style:dashed}
 @media (max-width:760px){.sd-verify{grid-template-columns:1fr}}
 #pc{position:relative}
+
+.sd-books-h{font-size:14px;margin:18px 0 6px;color:var(--ink)}.sd-books{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.55}.sd-books li{margin:3px 0}
