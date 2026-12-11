@@ -6,7 +6,7 @@ css = (src / 'app.css').read_text()
 data = [(src / 'data.js').read_text(), (src / 'glossary.js').read_text()]
 data += [p.read_text() for p in sorted((src / 'flows').glob('*.js'))]
 data += [(src / 'books.js').read_text()]
-app = (src / 'app.js').read_text()
+app = (src / 'diagram.js').read_text() + '\n' + (src / 'app.js').read_text()
 out = tpl.replace('/*CSS*/', css).replace('/*DATA*/', '\n'.join(data)).replace('/*APP*/', app)
 (root / 'dist').mkdir(exist_ok=True)
 (root / 'dist' / 'system-design-flows.html').write_text(out)

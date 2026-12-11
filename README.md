@@ -106,4 +106,10 @@ No wire may cross another wire, pass through a box, or leave a box on top of ano
 - `node layout_report.js` checks every flow against a geometry model of both views.
 - `python3 layout_check.py [--shots]` measures the drawn wires and boxes in Chromium at 1366 px and 390 px.
 - `node relayout.js [flow_id] --write` re-places the boxes of a flow that breaks the rule: requests run left to right, wires stay short and straight. A flow marked `layoutLocked: true` was placed by hand and is skipped.
-`test.py` runs both checks and fails on any problem.
+
+Wires are long enough to read, and labels sit beside their wire, never on it.
+- `src/diagram.js` holds the box widths and the minimum gap between boxes for phone, tablet and desktop. The page draws with it and `geo.js` models the same sizes.
+- The diagram is not squeezed into its box. When it is wider, it opens zoomed out (never below the minimum zoom in `src/diagram.js`), with zoom buttons under it, drag to pan, pinch or ctrl + wheel to zoom; each step slides the view to the active wire.
+- `python3 wire_check.py [flow_id ...]` walks every step at 390, 820 and 1366 px: the label never covers its wire or arrowhead, sits on no box, stays within 50 px of its wire on screen, every wire is at least 36 px long on screen, and the page never scrolls sideways.
+
+`test.py` runs all three checks and fails on any problem.

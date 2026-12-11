@@ -14,7 +14,9 @@ shots = '--shots' in sys.argv
 JS = r"""
 () => {
   const cv = document.querySelector('#cv'), o = cv.getBoundingClientRect();
-  const boxes = [...cv.querySelectorAll('.sd-node')].map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.node, x0: r.left - o.left, y0: r.top - o.top, x1: r.right - o.left, y1: r.bottom - o.top }; });
+  // canvas px, like the <line> coordinates (the canvas is drawn zoomed, so screen rects are scaled)
+  const z = o.width / cv.offsetWidth;
+  const boxes = [...cv.querySelectorAll('.sd-node')].map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.node, x0: (r.left - o.left) / z, y0: (r.top - o.top) / z, x1: (r.right - o.left) / z, y1: (r.bottom - o.top) / z }; });
   const lines = [...cv.querySelectorAll('line.sd-wire:not(.active):not(.alt)')].map(l => ['x1','y1','x2','y2'].map(k => +l.getAttribute(k)));
   const near = (b, x, y) => x > b.x0 - 12 && x < b.x1 + 12 && y > b.y0 - 12 && y < b.y1 + 12;
   const dist = (b, x, y) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1));
@@ -39,7 +41,7 @@ JS = r"""
   lines.forEach((s, i) => boxes.forEach(b => { if (!ends[i].includes(b.id) && hit(s, b)) out.push('through ' + ends[i].join('-') + ' over ' + b.id); }));
   if (ends.some(e => !e[0] || !e[1])) out.push('wire end not at a box');
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => { if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) out.push('boxes overlap ' + a.id + ' ' + b.id); }));
-  if (cv.scrollWidth > cv.clientWidth + 1) out.push('diagram wider than its canvas');
+  if (boxes.some(b => b.x0 < -1 || b.x1 > cv.offsetWidth + 1)) out.push('box outside its canvas');
   return { out, n: lines.length };
 }
 """

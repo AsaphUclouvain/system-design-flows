@@ -1,11 +1,10 @@
 // Diagram geometry shared by the layout optimiser and the layout lint.
 // A flow's nodes sit on grid cells; wires are straight lines between box borders.
-// Two views are checked: desktop (cols x rows as written) and phone (transposed when cols > rows),
-// with box sizes close to what app.js draws (measured in the browser by layout_check.py).
-const VIEWS = {
-  desktop: { W: 846, rowH: 134, nwFrac: 0.66, nwMax: 158, nh: 86, narrow: false },
-  phone: { W: 344, rowH: 108, nwFrac: 0.78, nwMax: 100, nh: 68, narrow: true }
-};
+// Two views are checked: desktop (cols x rows as written) and phone (transposed when cols > rows).
+// Spacing comes from src/diagram.js, the same module app.js draws with; nh is the box height
+// app.js ends up with (measured in the browser by layout_check.py).
+const { cells, transposed } = require('./src/diagram.js');
+const VIEWS = { desktop: { W: 846, nh: 86 }, phone: { W: 344, nh: 68 } };
 function edgesOf(f) {
   const m = new Map();
   f.steps.forEach(s => {
@@ -16,11 +15,10 @@ function edgesOf(f) {
   return [...m.values()];
 }
 function geom(pos, cols, rows, view) {
-  const V = VIEWS[view], narrow = V.narrow && cols > rows;
-  const C = narrow ? rows : cols;
-  const colW = V.W / C, nw = Math.max(70, Math.min(V.nwMax, colW * V.nwFrac));
+  const V = VIEWS[view], narrow = transposed(V.W, { cols, rows });
+  const c = cells(V.W, narrow ? rows : cols, narrow ? cols : rows, V.nh);
   const P = {};
-  for (const id in pos) { const [x, y] = pos[id]; const gx = narrow ? y : x, gy = narrow ? x : y; P[id] = { x: (gx + .5) * colW, y: (gy + .5) * V.rowH, w: nw, h: V.nh }; }
+  for (const id in pos) { const [x, y] = pos[id]; const gx = narrow ? y : x, gy = narrow ? x : y; P[id] = { x: (gx + .5) * c.colW, y: (gy + .5) * c.rowH, w: c.nw, h: V.nh }; }
   return P;
 }
 function clipSeg(A, B) {

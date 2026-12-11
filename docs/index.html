@@ -108,7 +108,7 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-wire.alt{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:1 4;stroke-linecap:round;opacity:.75}
 .sd-altlabel{position:absolute;transform:translate(-50%,-50%);font:600 10px var(--mono);color:var(--muted);background:var(--panel2);border:1px dashed var(--rule2);border-radius:7px;padding:1px 6px;white-space:nowrap;z-index:3;pointer-events:none}
 .sd-altlabel.on{color:var(--ink);border-style:solid;border-color:var(--ink2)}
-.sd-wlabel.wrap{white-space:normal;text-overflow:clip;text-align:center}
+.sd-wlabel.wrap{white-space:normal;overflow-wrap:break-word;text-overflow:clip;text-align:center}
 .sd-fork{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 16px 10px}
 .sd-fork.show{display:flex}
 .sd-fork .q{width:100%;font:600 12px var(--mono);color:var(--muted)}
@@ -129,9 +129,21 @@ code,pre,kbd{font-family:var(--mono)}
 #pc .pl.on i{color:var(--kc);opacity:1;font-weight:700}
 #pc .pl.done{opacity:.6}
 .sd-box{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow)}
-.sd-diagram{position:relative;margin:0;padding:14px;overflow:hidden;background:
+.sd-diagram{--dpad:14px;position:relative;margin:0;padding:0;overflow:hidden;touch-action:pan-y;background:
   radial-gradient(circle,var(--rule2) 1px,transparent 1.2px) 0 0/18px 18px,var(--panel2);border-radius:var(--r) var(--r) 0 0}
-.sd-canvas{position:relative;width:100%}
+.sd-canvas{position:absolute;left:var(--dpad);top:var(--dpad);transform-origin:0 0}
+.sd-diagram.pan{cursor:grab}
+.sd-diagram.pan:active{cursor:grabbing}
+/* a soft edge on the side that has more diagram to pan to */
+.sd-diagram::before,.sd-diagram::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s}
+.sd-diagram::before{left:0;background:linear-gradient(90deg,var(--panel2),transparent)}
+.sd-diagram::after{right:0;background:linear-gradient(270deg,var(--panel2),transparent)}
+.sd-diagram.more-l::before,.sd-diagram.more-r::after{opacity:1}
+.sd-legend2 .sd-zoom{margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--rule2);border-radius:9px;padding:2px;background:var(--panel)}
+.sd-zoom button{width:30px;height:28px;border:0;border-radius:7px;background:none;color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sd-zoom button:hover:not(:disabled){background:var(--panel2);color:var(--ink)}
+.sd-zoom button:disabled{opacity:.35;cursor:default}
+.sd-legend2 .sd-zoom svg{width:16px;height:16px}
 .sd-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sd-wire{fill:none;stroke:var(--rule2);stroke-width:1.6}
 .sd-wire.past{stroke:color-mix(in srgb,var(--muted) 70%,transparent);stroke-width:1.8}
@@ -144,7 +156,7 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-wlabel{position:absolute;transform:translate(-50%,-50%);font:600 11px/1.2 var(--mono);background:var(--panel);border:1.5px solid currentColor;border-radius:8px;padding:3px 7px;white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--shadow);pointer-events:none;z-index:4}
 .sd-wlabel.badge{padding:0;border:0;background:none;box-shadow:none}
 .sd-wlabel.badge b{margin:0;width:20px;height:20px;line-height:20px;font-size:11px;box-shadow:0 0 0 3px var(--panel2)}
-.sd-wlabel b{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:50%;text-align:center;color:#fff;background:currentColor;margin-right:5px;font-size:10px}
+.sd-wlabel b{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:50%;text-align:center;color:#fff;background:var(--lc,currentColor);margin-right:5px;font-size:10px}
 .sd-wlabel b span{color:#fff}
 .sd-node{position:absolute;transform:translate(-50%,-50%);width:var(--nw,128px);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:9px 6px 8px;border-radius:13px;background:var(--panel);border:1.5px solid var(--rule2);box-shadow:var(--shadow);cursor:pointer;z-index:2;transition:border-color .2s,box-shadow .2s,opacity .2s,transform .2s}
 .sd-node .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--kc)}
@@ -324,7 +336,7 @@ code,pre,kbd{font-family:var(--mono)}
   .sd-node b{font-size:11px}
   .sd-node small{display:none}
   .sd-wlabel{font-size:10px;padding:2px 6px;max-width:80%}
-  .sd-diagram{padding:10px}
+  .sd-diagram{--dpad:10px}
   .sd-caption h2{font-size:18px}
   .sd-ctrl .sd-speed{display:none}
   .sd-tabbody{padding:14px 14px 18px}
@@ -16737,6 +16749,41 @@ def put(name, data, fence):
 
 </script>
 <script>
+/* =====================================================================
+   DIAGRAM SIZING
+   One place for the walkthrough diagram's spacing. app.js draws with it,
+   geo.js (the layout lint) models the same boxes with it.
+   Wires get a fixed minimum length instead of being squeezed into the
+   box: when the diagram is wider than the box, it starts zoomed out and
+   can be panned and zoomed (buttons, drag, pinch, ctrl + wheel).
+   ===================================================================== */
+(function (root) {
+  var DIAGRAM = {
+    phoneBelow: 560,     // box width under which the phone layout applies (wide grids turn tall)
+    wideAbove: 1000,     // box width over which the desktop box size applies
+    nodeW: { phone: 100, tablet: 132, desktop: 144 },
+    // empty space between two boxes, so a wire is long enough to show its
+    // arrow with the label beside it rather than on top of it
+    gap: { phone: { x: 80, y: 100 }, tablet: { x: 150, y: 112 }, desktop: { x: 156, y: 112 } },
+    // the first view never shrinks the diagram below this, so text stays readable; pan to see the rest
+    minZoom: { phone: 0.85, tablet: 0.7, desktop: 0.72 },
+    maxZoom: 1.8,
+    zoomStep: 1.25
+  };
+  function viewOf(W) { return W < DIAGRAM.phoneBelow ? 'phone' : (W > DIAGRAM.wideAbove ? 'desktop' : 'tablet'); }
+  // W: box width in px, cols/rows: grid as drawn (already transposed), nodeH: tallest box in px
+  function cells(W, cols, rows, nodeH) {
+    var v = viewOf(W), nw = DIAGRAM.nodeW[v], g = DIAGRAM.gap[v];
+    var colW = Math.max(W / cols, nw + g.x), rowH = nodeH + g.y;
+    return { view: v, nw: nw, minZoom: DIAGRAM.minZoom[v], colW: colW, rowH: rowH, W: cols * colW, H: rows * rowH };
+  }
+  // wide grids are drawn transposed on a phone so they read top to bottom
+  function transposed(W, grid) { return W < DIAGRAM.phoneBelow && grid.cols > grid.rows; }
+  var api = { DIAGRAM: DIAGRAM, viewOf: viewOf, cells: cells, transposed: transposed };
+  root.SD_DIAGRAM = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* System Design Flows: the app engine. Flows themselves live in the FLOWS data (see flow({...}) calls).
    You normally never need to edit this file to add or change a flow. */
 (function () {
@@ -16835,6 +16882,9 @@ const UI = {
   pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
   restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8H8"/><path d="M10 1L7 4l3 3"/></svg>',
   search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+  fit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   theme: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/></svg>'
 };
 const nodeIcon = n => svgIcon(n.icon || ({ edge: 'edge', external: 'external' }[n.kind] || n.kind));
@@ -17076,7 +17126,8 @@ function renderFlow(f, start) {
     '</div></div>' +
     '<div class="sd-legend2"><span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="2"/></svg>request</span><span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/></svg>async / queued</span><span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>response</span>' +
     (hasBranch(f) ? '<span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1 3" opacity=".7"/></svg>other branch</span>' : '') +
-    '<span><i class="sd-pbadge" style="position:static;transform:none">1</i>earlier step</span></div>' +
+    '<span><i class="sd-pbadge" style="position:static;transform:none">1</i>earlier step</span>' +
+    '<span class="sd-zoom" role="group" aria-label="Zoom the diagram"><button type="button" id="zOut" aria-label="Zoom out">' + UI.minus + '</button><button type="button" id="zFit" aria-label="Show the whole diagram">' + UI.fit + '</button><button type="button" id="zIn" aria-label="Zoom in">' + UI.plus + '</button></span></div>' +
     '<div class="sd-ninfo" id="ninfo"></div></div>' +
     '<div class="sd-cappane sd-box"><div class="sd-caption" id="cap"></div><div class="sd-fork" id="fork"></div>' +
     '<div class="sd-ctrl"><button class="sd-btn" id="bPrev" aria-label="Previous step">' + UI.prev + '</button><button class="sd-btn pri" id="bNext">Next ' + UI.next + '</button><button class="sd-btn" id="bPlay" aria-label="Play">' + UI.play + '</button><button class="sd-btn" id="bRestart" aria-label="Restart">' + UI.restart + '</button>' +
@@ -17125,7 +17176,7 @@ function renderFlow(f, start) {
   $('#cv').addEventListener('click', e => { const n = e.target.closest('.sd-node'); if (n) showNode(n.dataset.node); });
   $$('.sd-jump a').forEach(a => a.onclick = e => { e.preventDefault(); const t = $('#sec-' + a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
   const cs = $('[data-copy=schema]'); if (cs) cs.onclick = () => copyText(f.schema.trim(), cs);
-  swipe($('#panel')); swipe($('#dg'));
+  swipe($('#panel')); swipe($('#dg')); panZoom($('#dg'));
   layout();
   go(start, false);
 }
@@ -17135,67 +17186,166 @@ function swipe(el) {
   el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
   el.addEventListener('touchend', e => {
     if (x0 === null) return; const t = e.changedTouches[0]; const dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
-    if (e.target.closest('pre')) return;
+    if (e.target.closest('pre') || el.classList.contains('pan')) return;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) { if (dx < 0) forward(); else back(); }
   }, { passive: true });
 }
 
-/* layout: positions nodes on a grid; transposes on narrow screens so wide diagrams become tall */
-let L = null;
+/* layout: positions nodes on a grid with a minimum wire length (src/diagram.js); transposes on narrow screens so wide diagrams become tall.
+   The canvas (#cv) is the full-size diagram; the box (#dg) shows it through a zoom and a horizontal pan (state in V). */
+let L = null, V = null;
+const D = window.SD_DIAGRAM;
 function layout() {
   if (!S) return;
-  const f = S.f, cv = $('#cv'); if (!cv) return;
-  const W = cv.clientWidth;
-  const narrow = W < 560 && f.grid.cols > f.grid.rows;
+  const f = S.f, dg = $('#dg'), cv = $('#cv'); if (!cv) return;
+  const pad = parseFloat(getComputedStyle(dg).getPropertyValue('--dpad')) || 0, vw = dg.clientWidth - 2 * pad;
+  const narrow = D.transposed(vw, f.grid);
   const cols = narrow ? f.grid.rows : f.grid.cols, rows = narrow ? f.grid.cols : f.grid.rows;
-  const rowH = W < 560 ? 108 : (W > 1000 ? 162 : 134);
-  const H = rows * rowH;
-  cv.style.height = H + 'px';
-  const colW = W / cols;
-  const nw = Math.max(70, Math.min(W < 560 ? 100 : 158, colW * (W < 560 ? 0.78 : (W > 1000 ? 0.6 : 0.66))));
+  const nw = D.DIAGRAM.nodeW[D.viewOf(vw)];
+  const els = {};
+  f.nodes.forEach(n => { const el = cv.querySelector('[data-node="' + n.id + '"]'); el.style.setProperty('--nw', nw + 'px'); els[n.id] = el; });
+  // a title word wider than its box shrinks a little instead of breaking mid-word (no hyphenation in every browser)
+  f.nodes.forEach(n => { const t = els[n.id].querySelector('b'); if (!t) return; t.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(t).fontSize); while (t.scrollWidth > t.clientWidth + 1 && fs > 8.5) { fs -= .5; t.style.fontSize = fs + 'px'; } });
+  const nodeH = Math.max(...f.nodes.map(n => els[n.id].offsetHeight));
+  const C = D.cells(vw, cols, rows, nodeH);
+  cv.style.width = C.W + 'px'; cv.style.height = C.H + 'px';
   const P = {};
   f.nodes.forEach(n => {
-    const gx = narrow ? n.y : n.x, gy = narrow ? n.x : n.y;
-    const x = (gx + .5) * colW, y = (gy + .5) * rowH;
-    const el = cv.querySelector('[data-node="' + n.id + '"]');
-    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--nw', nw + 'px');
-    P[n.id] = { x, y, el };
+    const gx = narrow ? n.y : n.x, gy = narrow ? n.x : n.y, el = els[n.id];
+    const x = (gx + .5) * C.colW, y = (gy + .5) * C.rowH;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    P[n.id] = { x, y, el, w: el.offsetWidth, h: el.offsetHeight };
   });
-  // a title word wider than its box shrinks a little instead of breaking mid-word (no hyphenation in every browser)
-  f.nodes.forEach(n => { const t = P[n.id].el.querySelector('b'); if (!t) return; t.style.fontSize = '';
-    let fs = parseFloat(getComputedStyle(t).fontSize); while (t.scrollWidth > t.clientWidth + 1 && fs > 8.5) { fs -= .5; t.style.fontSize = fs + 'px'; } });
-  f.nodes.forEach(n => { const p = P[n.id]; p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; });
-  L = { W, H, P };
+  L = { W: C.W, H: C.H, P };
+  const fit = Math.min(1, vw / C.W);
+  V = { vw, pad, fit, z: Math.min(1, Math.max(fit, C.minZoom)), tx: 0 };
+  applyView(false);
   drawWires();
 }
 
+/* ---------- zoom and pan ---------- */
+function applyView(animate) {
+  const dg = $('#dg'), cv = $('#cv'); if (!dg || !V) return;
+  const w = L.W * V.z, h = L.H * V.z;
+  V.tx = Math.min(0, Math.max(V.vw - w, V.tx));
+  const minH = parseFloat(getComputedStyle(dg).minHeight) || 0, dh = Math.max(h, minH - 2 * V.pad);
+  dg.style.height = dh + 2 * V.pad + 'px';
+  cv.style.transition = animate && !reduceMotion ? 'transform .35s ease' : 'none';
+  cv.style.transform = 'translate(' + V.tx + 'px,' + (dh - h) / 2 + 'px) scale(' + V.z + ')';
+  const pan = w > V.vw + 1;
+  dg.classList.toggle('pan', pan);
+  dg.classList.toggle('more-l', pan && V.tx < -1);
+  dg.classList.toggle('more-r', pan && V.tx > V.vw - w + 1);
+  const zi = $('#zIn'), zo = $('#zOut'), zf = $('#zFit');
+  if (zi) { zi.disabled = V.z >= D.DIAGRAM.maxZoom - 1e-3; zo.disabled = V.z <= V.fit + 1e-3; zf.disabled = Math.abs(V.z - V.fit) < 1e-3; }
+}
+// zoom to z keeping the canvas point under box x (px from the box's left edge) in place
+function zoomAt(z, x) {
+  if (!V) return;
+  z = Math.min(D.DIAGRAM.maxZoom, Math.max(V.fit, z));
+  const wx = (x - V.tx) / V.z; V.z = z; V.tx = x - wx * z;
+  applyView(false);
+}
+// after a step, slide the view so the active wire, both its boxes and its label are on screen
+function follow(r, animate) {
+  if (!V || !r) return;
+  const x0 = r[0] * V.z + V.tx, x1 = r[2] * V.z + V.tx, m = 10;
+  if (x1 - x0 > V.vw - 2 * m) V.tx = V.vw / 2 - (r[0] + r[2]) / 2 * V.z;
+  else if (x0 < m) V.tx += m - x0;
+  else if (x1 > V.vw - m) V.tx -= x1 - (V.vw - m);
+  else return;
+  applyView(animate);
+}
+function panZoom(dg) {
+  const pts = new Map(); let start = null, moved = false;
+  const bx = e => e.clientX - dg.getBoundingClientRect().left - V.pad;
+  dg.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    pts.set(e.pointerId, e); moved = false;
+    if (pts.size === 1) start = { x: e.clientX, tx: V.tx };
+    else if (pts.size === 2) { const [a, b] = [...pts.values()]; start = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: V.z }; }
+  });
+  dg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !start) return;
+    pts.set(e.pointerId, e);
+    if (pts.size === 2 && start.d) {
+      const [a, b] = [...pts.values()]; moved = true;
+      zoomAt(start.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / start.d, (bx(a) + bx(b)) / 2);
+    } else if (pts.size === 1 && start.tx !== undefined && dg.classList.contains('pan')) {
+      const dx = e.clientX - start.x;
+      if (!moved && Math.abs(dx) < 5) return;
+      if (!moved) { moved = true; try { dg.setPointerCapture(e.pointerId); } catch (_) {} }
+      V.tx = start.tx + dx; applyView(false);
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size === 1) { const [a] = [...pts.values()]; start = { x: a.clientX, tx: V.tx }; } else if (!pts.size) start = null; };
+  dg.addEventListener('pointerup', up); dg.addEventListener('pointercancel', up);
+  // a drag is not a tap on the box it started on
+  dg.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  dg.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomAt(V.z * Math.exp(-e.deltaY * 0.0025), bx(e)); }
+    else if (dg.classList.contains('pan') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); V.tx -= e.deltaX; applyView(false); }
+  }, { passive: false });
+  $('#zIn').onclick = () => zoomAt(V.z * D.DIAGRAM.zoomStep, V.vw / 2);
+  $('#zOut').onclick = () => zoomAt(V.z / D.DIAGRAM.zoomStep, V.vw / 2);
+  $('#zFit').onclick = () => { V.z = V.fit; V.tx = 0; applyView(true); };
+}
+
 /* ---------- label placement: slide a label along its wire until it clears every box ---------- */
-function nodeRects() { return Object.values(L.P).map(p => [p.x - p.w / 2 - 3, p.y - p.h / 2 - 3, p.x + p.w / 2 + 3, p.y + p.h / 2 + 3]); }
-function overlapArea(r, rects) { let a = 0; rects.forEach(q => { const w = Math.min(r[2], q[2]) - Math.max(r[0], q[0]), h = Math.min(r[3], q[3]) - Math.max(r[1], q[1]); if (w > 0 && h > 0) a += w * h; }); return a; }
+const LABEL_GAP = 7; // px between a wire and the nearest edge of its label
+// what a label pays per px² it covers: a box or the active wire far more than a faint wire (1);
+// away: per px it sits further from its wire than it has to
+const COVER = { node: 6, active: 30, away: 6 };
+// small squares along a wire (arrowhead end included) so no label lands on it
+function wireRects(g, cost) {
+  const n = Math.max(2, Math.ceil(Math.hypot(g.x2 - g.x1, g.y2 - g.y1) / 8)), r = 3, out = [];
+  for (let k = 0; k <= n; k++) { const x = g.x1 + (g.x2 - g.x1) * k / n, y = g.y1 + (g.y2 - g.y1) * k / n; out.push([x - r, y - r, x + r, y + r, cost || 1]); }
+  return out;
+}
+function nodeRects() { return Object.values(L.P).map(p => [p.x - p.w / 2 - 3, p.y - p.h / 2 - 3, p.x + p.w / 2 + 3, p.y + p.h / 2 + 3, COVER.node]); }
+// a rect may carry a 5th value, how much covering it costs (default 1)
+function overlapArea(r, rects) { let a = 0; rects.forEach(q => { const w = Math.min(r[2], q[2]) - Math.max(r[0], q[0]), h = Math.min(r[3], q[3]) - Math.max(r[1], q[1]); if (w > 0 && h > 0) a += w * h * (q[4] || 1); }); return a; }
 // el is centred on (left, top) by its CSS transform; returns the rectangle it ends up in
 function placeOnWire(el, g, blocked, t0) {
-  const w = el.offsetWidth, h = el.offsetHeight, dx = g.x2 - g.x1, dy = g.y2 - g.y1, len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len, ny = dx / len, d = (Math.abs(nx) * w + Math.abs(ny) * h) / 2 + 5;
-  const ts = [t0, t0 - .1, t0 + .1, t0 - .2, t0 + .2, t0 - .28, t0 + .28].filter(t => t > .12 && t < .88);
-  let best = null;
-  const offs = [0]; for (let k = 1; k <= 6; k++) offs.push(-(d + (k - 1) * 14), d + (k - 1) * 14);
-  search: for (const off of offs) for (const t of ts) {
-    const cx = Math.min(L.W - w / 2 - 4, Math.max(w / 2 + 4, g.x1 + dx * t + nx * off));
-    const cy = Math.min(L.H - h / 2 - 2, Math.max(h / 2 + 2, g.y1 + dy * t + ny * off));
-    const r = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], a = overlapArea(r, blocked);
-    if (!best || a < best.a) best = { a, cx, cy, r };
-    if (!a) break search;
-  }
-  // nowhere free: a long label tries again on narrower lines, and keeps whichever covers less
-  if (best.a && !el.dataset.narrowed && w > 130) {
+  const best = bestSpot(el, g, blocked, t0);
+  // crowded, or pushed away from its wire: a long label tries again on narrower lines and keeps the better spot
+  const w = el.offsetWidth;
+  if (best.score > COVER.away * 12 && w > 110) {
     const keep = [el.className, el.style.whiteSpace, el.style.maxWidth];
-    el.dataset.narrowed = 1; el.classList.add('wrap'); el.style.whiteSpace = 'normal'; el.style.maxWidth = Math.max(120, Math.round(w / 2) + 16) + 'px';
-    const r = placeOnWire(el, g, blocked, t0), a2 = overlapArea(r, blocked);
-    if (a2 < best.a) return r;
+    let pick = null;
+    el.classList.add('wrap'); el.style.whiteSpace = 'normal';
+    // never narrower than the longest word: lines break between words, not inside them
+    el.style.width = 'min-content'; const word = el.offsetWidth; el.style.width = '';
+    for (const k of [2, 3]) {
+      el.style.maxWidth = Math.max(96, word, Math.round(w / k) + 16) + 'px';
+      const spot = bestSpot(el, g, blocked, t0);
+      if (spot.score < (pick || best).score) pick = Object.assign(spot, { maxWidth: el.style.maxWidth });
+    }
+    if (pick) { el.style.maxWidth = pick.maxWidth; return put(el, pick); }
     [el.className, el.style.whiteSpace, el.style.maxWidth] = keep;
   }
-  el.style.left = best.cx + 'px'; el.style.top = best.cy + 'px';
-  return best.r;
+  return put(el, best);
+}
+function put(el, spot) { el.style.left = spot.cx + 'px'; el.style.top = spot.cy + 'px'; return spot.r; }
+// beside the wire only (never on it), a little further out each try. A spot costs what it covers,
+// plus a little for each px it sits away from its wire, so a label stays next to its own arrow
+function bestSpot(el, g, blocked, t0) {
+  const w = el.offsetWidth, h = el.offsetHeight, dx = g.x2 - g.x1, dy = g.y2 - g.y1, len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux, d = (Math.abs(nx) * w + Math.abs(ny) * h) / 2 + LABEL_GAP;
+  const ts = [t0]; for (let k = 1; k <= 5; k++) ts.push(t0 - k * .08, t0 + k * .08);
+  const offs = []; for (let k = 0; k < 9; k++) offs.push(-(d + k * 12), d + k * 12);
+  let best = null;
+  for (const off of offs) for (const t of ts.filter(t => t > .1 && t < .9)) {
+    const cx = Math.min(L.W - w / 2 - 4, Math.max(w / 2 + 4, g.x1 + dx * t + nx * off));
+    const cy = Math.min(L.H - h / 2 - 2, Math.max(h / 2 + 2, g.y1 + dy * t + ny * off));
+    const r = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, COVER.node], a = overlapArea(r, blocked);
+    // distance measured where the label really ends up (the canvas edge can push it)
+    const side = Math.abs((cx - g.x1) * nx + (cy - g.y1) * ny) - d, along = Math.abs((cx - g.x1) * ux + (cy - g.y1) * uy - t0 * len);
+    const score = a + COVER.away * (Math.abs(side) + along * .25);
+    if (!best || score < best.score) best = { score, cx, cy, r };
+  }
+  return best;
 }
 
 function edgeGeom(a, b, off) {
@@ -17266,10 +17416,10 @@ function drawWires() {
   const seenNums = new Map();
   S.hist.forEach(k => { const st = f.steps[k]; if (st.from === st.to) return; const key = st.from + '>' + st.to; if (!seenNums.has(key)) seenNums.set(key, []); seenNums.get(key).push(k + 1); });
   let out = '';
-  const done = new Set();
+  const done = new Set(), onWires = [];
   f.steps.forEach(s => {
     if (s.from === s.to) return; const k = s.from + '>' + s.to; if (done.has(k)) return; done.add(k);
-    const g = edgeGeom(s.from, s.to, offFor(s));
+    const g = edgeGeom(s.from, s.to, offFor(s)); onWires.push(...wireRects(g));
     out += '<line class="sd-wire' + (seenNums.has(k) ? ' past' : '') + '" x1="' + g.x1 + '" y1="' + g.y1 + '" x2="' + g.x2 + '" y2="' + g.y2 + '"/>';
   });
   const s = f.steps[S.i];
@@ -17297,7 +17447,7 @@ function drawWires() {
       lb.textContent = 'if ' + o.label; $('#cv').appendChild(lb); later.push([lb, g, 0.5]);
     });
   }
-  const blocked = nodeRects();
+  const blocked = nodeRects().concat(onWires);
   const placeLater = () => later.forEach(([el, g, t]) => blocked.push(placeOnWire(el, g, blocked, t)));
   if (s.from !== s.to) {
     const g = edgeGeom(s.from, s.to, offFor(s));
@@ -17309,16 +17459,17 @@ function drawWires() {
       '<circle id="pk" class="sd-packet" r="5.5" cx="' + g.x1 + '" cy="' + g.y1 + '" style="fill:' + col + ';color:' + col + '"/>';
     svg.innerHTML = out;
     const lab = document.createElement('div');
-    lab.className = 'sd-wlabel'; lab.style.color = col;
+    lab.className = 'sd-wlabel'; lab.style.color = col; lab.style.setProperty('--lc', col);
     lab.innerHTML = '<b><span>' + (S.i + 1) + '</span></b>' + esc(s.label || s.title);
     lab.title = s.label || s.title;
     $('#cv').appendChild(lab);
-    const free = Math.hypot(g.x2 - g.x1, g.y2 - g.y1);
-    const horizontal = Math.abs(g.x2 - g.x1) >= Math.abs(g.y2 - g.y1);
-    // a long label on a short horizontal hop wraps onto two lines instead of hiding its text
-    if (horizontal && lab.offsetWidth > free - 10) { lab.classList.add('wrap'); lab.style.maxWidth = Math.min(L.W - 12, Math.max(free + 60, 150)) + 'px'; }
-    blocked.push(placeOnWire(lab, g, blocked, 0.5));
+    // too long for one line: wrap rather than cut the text off
+    if (lab.scrollWidth > lab.clientWidth + 1) lab.classList.add('wrap');
+    blocked.push(...wireRects(g, COVER.active));
+    const lr = placeOnWire(lab, g, blocked, 0.5); blocked.push(lr);
     placeLater();
+    const A = L.P[s.from], B = L.P[s.to];
+    follow([Math.min(lr[0], A.x - A.w / 2, B.x - B.w / 2), 0, Math.max(lr[2], A.x + A.w / 2, B.x + B.w / 2)], true);
     animatePacket(g);
   } else {
     svg.innerHTML = out;
@@ -17332,6 +17483,7 @@ function drawWires() {
     chip.style.left = Math.min(L.W - half - 4, Math.max(half + 4, P.x)) + 'px'; chip.style.top = (below ? P.y + P.h / 2 + 8 : P.y - P.h / 2 - 30) + 'px';
     blocked.push([P.x - half, below ? P.y + P.h / 2 + 8 : P.y - P.h / 2 - 30, P.x + half, (below ? P.y + P.h / 2 + 8 : P.y - P.h / 2 - 30) + chip.offsetHeight]);
     placeLater();
+    follow([Math.min(P.x - half, P.x - P.w / 2), 0, Math.max(P.x + half, P.x + P.w / 2)], true);
     cancelAnimationFrame(S.raf);
   }
 }
@@ -17526,7 +17678,9 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') { back(); e.preventDefault(); }
   else if (e.key === ' ' && !e.target.closest('button')) { setPlaying(!S.playing); e.preventDefault(); }
 });
-let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
+// width only: a phone's address bar hiding on scroll changes the height, and must not reset the zoom
+let rz = 0, lastW = innerWidth;
+window.addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(layout, 120); });
 $('#themeBtn').onclick = () => {
   const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('sdflows:theme', r.dataset.theme); } catch (e) {}
@@ -17535,7 +17689,7 @@ $('#themeBtn').onclick = () => {
 try { const t = localStorage.getItem('sdflows:theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 
 window.addEventListener('hashchange', () => { const cur = location.hash; if (S && $('#cv') && cur.startsWith('#/flow/' + S.f.id + '/')) { const n = parseInt(cur.split('/')[3], 10) - 1; if (n !== S.i && n >= 0) go(n, false); return; } route(); });
-window.SD_APP = { go: i => go(i, true), state: () => S, flows: FLOWS };
+window.SD_APP = { go: i => go(i, true), state: () => S, flows: FLOWS, diagram: () => ({ L, V, edgeGeom }) };
 route();
 })();
 

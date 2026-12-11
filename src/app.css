@@ -99,7 +99,7 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-wire.alt{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:1 4;stroke-linecap:round;opacity:.75}
 .sd-altlabel{position:absolute;transform:translate(-50%,-50%);font:600 10px var(--mono);color:var(--muted);background:var(--panel2);border:1px dashed var(--rule2);border-radius:7px;padding:1px 6px;white-space:nowrap;z-index:3;pointer-events:none}
 .sd-altlabel.on{color:var(--ink);border-style:solid;border-color:var(--ink2)}
-.sd-wlabel.wrap{white-space:normal;text-overflow:clip;text-align:center}
+.sd-wlabel.wrap{white-space:normal;overflow-wrap:break-word;text-overflow:clip;text-align:center}
 .sd-fork{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 16px 10px}
 .sd-fork.show{display:flex}
 .sd-fork .q{width:100%;font:600 12px var(--mono);color:var(--muted)}
@@ -120,9 +120,21 @@ code,pre,kbd{font-family:var(--mono)}
 #pc .pl.on i{color:var(--kc);opacity:1;font-weight:700}
 #pc .pl.done{opacity:.6}
 .sd-box{background:var(--panel);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--shadow)}
-.sd-diagram{position:relative;margin:0;padding:14px;overflow:hidden;background:
+.sd-diagram{--dpad:14px;position:relative;margin:0;padding:0;overflow:hidden;touch-action:pan-y;background:
   radial-gradient(circle,var(--rule2) 1px,transparent 1.2px) 0 0/18px 18px,var(--panel2);border-radius:var(--r) var(--r) 0 0}
-.sd-canvas{position:relative;width:100%}
+.sd-canvas{position:absolute;left:var(--dpad);top:var(--dpad);transform-origin:0 0}
+.sd-diagram.pan{cursor:grab}
+.sd-diagram.pan:active{cursor:grabbing}
+/* a soft edge on the side that has more diagram to pan to */
+.sd-diagram::before,.sd-diagram::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s}
+.sd-diagram::before{left:0;background:linear-gradient(90deg,var(--panel2),transparent)}
+.sd-diagram::after{right:0;background:linear-gradient(270deg,var(--panel2),transparent)}
+.sd-diagram.more-l::before,.sd-diagram.more-r::after{opacity:1}
+.sd-legend2 .sd-zoom{margin-left:auto;display:inline-flex;gap:2px;border:1px solid var(--rule2);border-radius:9px;padding:2px;background:var(--panel)}
+.sd-zoom button{width:30px;height:28px;border:0;border-radius:7px;background:none;color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sd-zoom button:hover:not(:disabled){background:var(--panel2);color:var(--ink)}
+.sd-zoom button:disabled{opacity:.35;cursor:default}
+.sd-legend2 .sd-zoom svg{width:16px;height:16px}
 .sd-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .sd-wire{fill:none;stroke:var(--rule2);stroke-width:1.6}
 .sd-wire.past{stroke:color-mix(in srgb,var(--muted) 70%,transparent);stroke-width:1.8}
@@ -135,7 +147,7 @@ code,pre,kbd{font-family:var(--mono)}
 .sd-wlabel{position:absolute;transform:translate(-50%,-50%);font:600 11px/1.2 var(--mono);background:var(--panel);border:1.5px solid currentColor;border-radius:8px;padding:3px 7px;white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--shadow);pointer-events:none;z-index:4}
 .sd-wlabel.badge{padding:0;border:0;background:none;box-shadow:none}
 .sd-wlabel.badge b{margin:0;width:20px;height:20px;line-height:20px;font-size:11px;box-shadow:0 0 0 3px var(--panel2)}
-.sd-wlabel b{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:50%;text-align:center;color:#fff;background:currentColor;margin-right:5px;font-size:10px}
+.sd-wlabel b{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:50%;text-align:center;color:#fff;background:var(--lc,currentColor);margin-right:5px;font-size:10px}
 .sd-wlabel b span{color:#fff}
 .sd-node{position:absolute;transform:translate(-50%,-50%);width:var(--nw,128px);display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:9px 6px 8px;border-radius:13px;background:var(--panel);border:1.5px solid var(--rule2);box-shadow:var(--shadow);cursor:pointer;z-index:2;transition:border-color .2s,box-shadow .2s,opacity .2s,transform .2s}
 .sd-node .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--kc)}
@@ -315,7 +327,7 @@ code,pre,kbd{font-family:var(--mono)}
   .sd-node b{font-size:11px}
   .sd-node small{display:none}
   .sd-wlabel{font-size:10px;padding:2px 6px;max-width:80%}
-  .sd-diagram{padding:10px}
+  .sd-diagram{--dpad:10px}
   .sd-caption h2{font-size:18px}
   .sd-ctrl .sd-speed{display:none}
   .sd-tabbody{padding:14px 14px 18px}
