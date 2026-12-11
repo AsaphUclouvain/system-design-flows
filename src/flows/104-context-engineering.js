@@ -10,13 +10,13 @@ flow({
   },
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'user', label: 'Developer', sub: 'task', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks: "Add pagination to the chapter list."' },
-    { id: 'harness', label: 'Agent harness', sub: 'builds each prompt', kind: 'service', icon: 'split', x: 1, y: 1, desc: 'Assembles the context for every model call and decides what to keep, trim or summarise.' },
+    { id: 'user', label: 'Developer', sub: 'task', kind: 'client', icon: 'user', x: 1, y: 1, desc: 'Asks: "Add pagination to the chapter list."' },
+    { id: 'harness', label: 'Agent harness', sub: 'builds each prompt', kind: 'service', icon: 'split', x: 2, y: 0, desc: 'Assembles the context for every model call and decides what to keep, trim or summarise.' },
     { id: 'llm', label: 'LLM', sub: '200k window', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Sees only what the harness puts in front of it.' },
-    { id: 'tools', label: 'Tools', sub: 'grep, read, run tests', kind: 'service', icon: 'tool', x: 2, y: 0, desc: 'Load data on demand by reference (paths, queries) instead of pasting everything up front.' },
+    { id: 'tools', label: 'Tools', sub: 'grep, read, run tests', kind: 'service', icon: 'tool', x: 3, y: 0, desc: 'Load data on demand by reference (paths, queries) instead of pasting everything up front.' },
     { id: 'notes', label: 'Notes file', sub: 'NOTES.md', kind: 'storage', icon: 'pen', x: 3, y: 2, desc: 'Persistent memory outside the window: progress, decisions, open questions.' },
-    { id: 'sub', label: 'Sub-agent', sub: 'clean context', kind: 'ai', icon: 'robot', x: 3, y: 0, desc: 'Explores a side question with its own fresh window and returns a short summary.' },
-    { id: 'budget', label: 'Context budget', sub: 'token counter', kind: 'service', icon: 'gauge', x: 1, y: 2, desc: 'Tracks how full the window is and triggers compaction.' }
+    { id: 'sub', label: 'Sub-agent', sub: 'clean context', kind: 'ai', icon: 'robot', x: 4, y: 1, desc: 'Explores a side question with its own fresh window and returns a short summary.' },
+    { id: 'budget', label: 'Context budget', sub: 'token counter', kind: 'service', icon: 'gauge', x: 0, y: 0, desc: 'Tracks how full the window is and triggers compaction.' }
   ],
   pseudo: `
 ctx = [system_prompt, tool_defs, NOTES.md, user_task]

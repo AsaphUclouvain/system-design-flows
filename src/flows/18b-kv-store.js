@@ -26,12 +26,12 @@ flow({
   nodes: [
     { id: 'api', label: 'Cart API', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 0, y: 1, desc: 'Reads and writes carts through the store\'s client.' },
     { id: 'coord', label: 'Entry node', sub: 'node A', kind: 'service', icon: 'ring', x: 1, y: 1, desc: 'Any node can receive a request. A write for a key it does not own is forwarded to the key\'s first owner, which coordinates it (Dynamo §4.5). Reads can be coordinated by any node.' },
-    { id: 'b', label: 'Node B', sub: 'replica 1, coordinator', kind: 'db', icon: 'server', x: 2, y: 0, desc: 'First owner of the key on the ring (zone a). It coordinates writes to this key: it increments the vector clock, stores the version and sends it to the other owners.' },
-    { id: 'c', label: 'Node C', sub: 'replica 2, zone b', kind: 'db', icon: 'server', x: 3, y: 0, desc: 'Second owner.' },
-    { id: 'd', label: 'Node D', sub: 'replica 3, zone c', kind: 'db', icon: 'server', x: 3, y: 1, desc: 'Third owner; about to be unreachable.' },
-    { id: 'e', label: 'Node E', sub: 'next on ring', kind: 'db', icon: 'server', x: 2, y: 2, desc: 'Next healthy node after D; holds a hint while D is down.' },
-    { id: 'gossip', label: 'Membership', sub: 'gossip', kind: 'worker', icon: 'pulse', x: 1, y: 0, desc: 'Every node shares who is alive and who owns which ranges.' },
-    { id: 'ae', label: 'Anti-entropy', sub: 'Merkle trees', kind: 'worker', icon: 'hash', x: 3, y: 2, desc: 'Background comparison of replicas to fix any remaining differences.' }
+    { id: 'b', label: 'Node B', sub: 'replica 1, coordinator', kind: 'db', icon: 'server', x: 2, y: 1, desc: 'First owner of the key on the ring (zone a). It coordinates writes to this key: it increments the vector clock, stores the version and sends it to the other owners.' },
+    { id: 'c', label: 'Node C', sub: 'replica 2, zone b', kind: 'db', icon: 'server', x: 1, y: 0, desc: 'Second owner.' },
+    { id: 'd', label: 'Node D', sub: 'replica 3, zone c', kind: 'db', icon: 'server', x: 3, y: 0, desc: 'Third owner; about to be unreachable.' },
+    { id: 'e', label: 'Node E', sub: 'next on ring', kind: 'db', icon: 'server', x: 3, y: 2, desc: 'Next healthy node after D; holds a hint while D is down.' },
+    { id: 'gossip', label: 'Membership', sub: 'gossip', kind: 'worker', icon: 'pulse', x: 2, y: 2, desc: 'Every node shares who is alive and who owns which ranges.' },
+    { id: 'ae', label: 'Anti-entropy', sub: 'Merkle trees', kind: 'worker', icon: 'hash', x: 2, y: 0, desc: 'Background comparison of replicas to fix any remaining differences.' }
   ],
   steps: [
     {

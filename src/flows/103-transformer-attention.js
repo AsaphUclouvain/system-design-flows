@@ -14,10 +14,10 @@ flow({
     { id: 'text', label: 'Prompt text', sub: '"The gate is"', kind: 'client', icon: 'doc', x: 0, y: 1, desc: 'Raw characters from the user.' },
     { id: 'tok', label: 'Tokenizer', sub: 'BPE', kind: 'service', icon: 'hash', x: 1, y: 1, desc: 'Splits text into sub-word tokens and maps each to an integer id.' },
     { id: 'emb', label: 'Embedding + position', sub: 'id → vector', kind: 'service', icon: 'layers', x: 1, y: 0, desc: 'Looks up a learned vector per id and adds position information so order is known.' },
-    { id: 'attn', label: 'Self-attention', sub: 'Q·Kᵀ/√d → softmax → ·V', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Each token builds a query; compares it with the keys of all earlier tokens; mixes their values by the resulting weights. Several heads do this in parallel.' },
-    { id: 'ffn', label: 'Feed-forward', sub: 'per token MLP', kind: 'ai', icon: 'cpu', x: 3, y: 1, desc: 'Transforms each token\'s vector independently. Attention + feed-forward (with residuals and normalisation) form one layer; layers are stacked.' },
-    { id: 'head', label: 'Output head', sub: 'softmax over vocab', kind: 'ai', icon: 'chart', x: 3, y: 0, desc: 'Projects the last token\'s vector to one score per vocabulary token, then softmax turns scores into probabilities.' },
-    { id: 'out', label: 'Next token', sub: 'sampled', kind: 'client', icon: 'spark', x: 4, y: 1, desc: 'Picked by greedy choice or sampling (temperature, top-p), appended, and the loop repeats.' }
+    { id: 'attn', label: 'Self-attention', sub: 'Q·Kᵀ/√d → softmax → ·V', kind: 'ai', icon: 'brain', x: 2, y: 0, desc: 'Each token builds a query; compares it with the keys of all earlier tokens; mixes their values by the resulting weights. Several heads do this in parallel.' },
+    { id: 'ffn', label: 'Feed-forward', sub: 'per token MLP', kind: 'ai', icon: 'cpu', x: 3, y: 0, desc: 'Transforms each token\'s vector independently. Attention + feed-forward (with residuals and normalisation) form one layer; layers are stacked.' },
+    { id: 'head', label: 'Output head', sub: 'softmax over vocab', kind: 'ai', icon: 'chart', x: 4, y: 0, desc: 'Projects the last token\'s vector to one score per vocabulary token, then softmax turns scores into probabilities.' },
+    { id: 'out', label: 'Next token', sub: 'sampled', kind: 'client', icon: 'spark', x: 4, y: 2, desc: 'Picked by greedy choice or sampling (temperature, top-p), appended, and the loop repeats.' }
   ],
   pseudo: `
 ids = tokenizer.encode("The gate is")          # [791, 18618, 374]

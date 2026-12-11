@@ -13,8 +13,8 @@ flow({
   nodes: [
     { id: 'alice', label: 'Alice\'s phone', sub: 'sends location', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Sends {lat, lng} every 30 s over its WebSocket.' },
     { id: 'ws1', label: 'WebSocket server A', sub: 'stateful', kind: 'service', icon: 'plug', x: 1, y: 1, desc: 'Holds Alice\'s connection. Writes her location, then publishes it on her channel.' },
-    { id: 'cache', label: 'Location cache', sub: 'Redis, TTL 10 min', kind: 'cache', icon: 'pin', x: 1, y: 0, desc: 'Latest location per user. The TTL makes inactive users expire on their own.' },
-    { id: 'hist', label: 'Location history', sub: 'Cassandra', kind: 'db', icon: 'db', x: 1, y: 2, desc: 'Append-only history for other features (and ML). Not on the hot path.' },
+    { id: 'cache', label: 'Location cache', sub: 'Redis, TTL 10 min', kind: 'cache', icon: 'pin', x: 2, y: 0, desc: 'Latest location per user. The TTL makes inactive users expire on their own.' },
+    { id: 'hist', label: 'Location history', sub: 'Cassandra', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'Append-only history for other features (and ML). Not on the hot path.' },
     { id: 'pubsub', label: 'Redis pub/sub', sub: 'channel per user', kind: 'queue', icon: 'route', x: 2, y: 1, desc: 'One lightweight channel per user. Fire-and-forget: if nobody is subscribed, the message is dropped.' },
     { id: 'ws2', label: 'WebSocket server B', sub: 'holds Bob', kind: 'service', icon: 'plug', x: 3, y: 1, desc: 'Subscribed to the channels of all of Bob\'s online friends. Filters by distance before pushing.' },
     { id: 'bob', label: 'Bob\'s phone', sub: 'friend, 1.8 km away', kind: 'client', icon: 'phone', x: 4, y: 1, desc: 'Moves Alice\'s pin on the map.' }

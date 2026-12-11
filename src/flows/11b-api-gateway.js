@@ -26,9 +26,9 @@ flow({
   nodes: [
     { id: 'app', label: 'Mobile app', sub: 'React Native', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Opens the home screen.' },
     { id: 'gw', label: 'API gateway', sub: 'Kong / Envoy', kind: 'edge', icon: 'shield', x: 1, y: 0, desc: 'TLS, authentication, rate limits, routing, request ids, access logs.' },
-    { id: 'idp', label: 'Identity provider', sub: 'JWKS endpoint', kind: 'external', icon: 'key', x: 1, y: 2, desc: 'Publishes the public keys that sign access tokens.' },
-    { id: 'rl', label: 'Rate limit store', sub: 'Redis', kind: 'cache', x: 0, y: 2, desc: 'Token buckets per user and per API key.' },
-    { id: 'bff', label: 'Mobile BFF', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Backend for the mobile app: one endpoint per screen, fans out to services.' },
+    { id: 'idp', label: 'Identity provider', sub: 'JWKS endpoint', kind: 'external', icon: 'key', x: 2, y: 0, desc: 'Publishes the public keys that sign access tokens.' },
+    { id: 'rl', label: 'Rate limit store', sub: 'Redis', kind: 'cache', x: 1, y: 1, desc: 'Token buckets per user and per API key.' },
+    { id: 'bff', label: 'Mobile BFF', sub: 'FastAPI', kind: 'service', x: 2, y: 1, desc: 'Backend for the mobile app: one endpoint per screen, fans out to services.' },
     { id: 'users', label: 'Users service', sub: 'FastAPI', kind: 'service', icon: 'user', x: 3, y: 0, desc: 'Profile and settings.' },
     { id: 'orders', label: 'Orders service', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 3, y: 1, desc: 'Order history.' },
     { id: 'recs', label: 'Recs service', sub: 'ML, recommendations', kind: 'service', icon: 'cpu', x: 3, y: 2, desc: 'Personalised products; slow sometimes, and not critical.' },

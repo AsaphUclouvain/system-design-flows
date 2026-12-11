@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'ds', label: 'Data scientist', sub: 'feature repo (Git)', kind: 'client', icon: 'laptop', x: 0, y: 0, desc: 'Writes feature definitions as code and reviews them like any other code.' },
-    { id: 'reg', label: 'Registry', sub: 'definitions', kind: 'db', icon: 'doc', x: 1, y: 0, desc: 'The catalog: entities, feature views, sources, TTLs, owners.' },
-    { id: 'off', label: 'Offline store', sub: 'BigQuery / Parquet', kind: 'storage', icon: 'db', x: 2, y: 0, desc: 'All historical feature values with timestamps. Used to build training sets.' },
-    { id: 'mat', label: 'Materialization job', sub: 'every 15 min', kind: 'worker', icon: 'clock', x: 2, y: 1, desc: 'Copies the latest value per entity from the offline store to the online store.' },
-    { id: 'on', label: 'Online store', sub: 'Redis', kind: 'cache', icon: 'cache', x: 3, y: 1, desc: 'Only the latest value per entity, keyed for fast lookup.' },
-    { id: 'api', label: 'Fraud service', sub: 'model at payment time', kind: 'service', icon: 'shield', x: 1, y: 2, desc: 'Fetches features for the card and merchant, runs the model, approves or blocks.' }
+    { id: 'ds', label: 'Data scientist', sub: 'feature repo (Git)', kind: 'client', icon: 'laptop', x: 2, y: 0, desc: 'Writes feature definitions as code and reviews them like any other code.' },
+    { id: 'reg', label: 'Registry', sub: 'definitions', kind: 'db', icon: 'doc', x: 3, y: 0, desc: 'The catalog: entities, feature views, sources, TTLs, owners.' },
+    { id: 'off', label: 'Offline store', sub: 'BigQuery / Parquet', kind: 'storage', icon: 'db', x: 2, y: 1, desc: 'All historical feature values with timestamps. Used to build training sets.' },
+    { id: 'mat', label: 'Materialization job', sub: 'every 15 min', kind: 'worker', icon: 'clock', x: 1, y: 1, desc: 'Copies the latest value per entity from the offline store to the online store.' },
+    { id: 'on', label: 'Online store', sub: 'Redis', kind: 'cache', icon: 'cache', x: 1, y: 2, desc: 'Only the latest value per entity, keyed for fast lookup.' },
+    { id: 'api', label: 'Fraud service', sub: 'model at payment time', kind: 'service', icon: 'shield', x: 0, y: 2, desc: 'Fetches features for the card and merchant, runs the model, approves or blocks.' }
   ],
   pseudo: `
 card = Entity(name="card", join_keys=["card_id"])

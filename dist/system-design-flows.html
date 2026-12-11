@@ -695,22 +695,22 @@ flow({
     { label: 'Average rate', value: '≈ 1,160 / s', note: '100M ÷ 86,400 s. Plan for peaks of 5–10× that, about 10,000 / s.' },
     { label: 'Delivery rows / day', value: '≈ 100 GB', note: '100M rows × about 1 KB each. Partition by day and drop old partitions.' }
   ],
-  grid: { cols: 5, rows: 3 },
+  grid: { cols: 6, rows: 3 },
   nodes: [
     { id: 'app', label: 'Alice\'s app', sub: 'Next.js', kind: 'client', x: 0, y: 0, icon: 'phone', desc: 'The Next.js front end. It only knows the public API: it sends the comment and shows the result. It never talks to the notification system directly.' },
     { id: 'gw', label: 'API gateway', sub: 'auth · rate limit', kind: 'edge', x: 1, y: 0, desc: 'The single public entry point. It terminates TLS, checks the access token, applies {{rate limiting}}, attaches a request id and {{trace context}}, then forwards to the right internal service.' },
-    { id: 'cmt', label: 'Comments API', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Owns comments. It does not send notifications itself: it records that something happened (an event) and lets the notification system react. This keeps the services decoupled.' },
-    { id: 'cdb', label: 'Comments DB', sub: 'PostgreSQL + outbox', kind: 'db', x: 3, y: 0, desc: 'Stores comments and an `outbox` table. Writing the comment and the outbox row in one transaction is the {{outbox pattern}}: either both exist or neither does.' },
-    { id: 'bus', label: 'Event log', sub: 'Kafka · comment.created', kind: 'queue', x: 4, y: 0, desc: 'A durable, ordered, replayable log of business events. Many consumers (notifications, search indexing, analytics) read the same event independently, each with its own {{consumer group}}.' },
-    { id: 'ns', label: 'Notification service', sub: 'FastAPI consumer', kind: 'service', x: 4, y: 1, icon: 'bell', desc: 'The brain. It turns a business event into notifications: who should get it, on which channels, with which text, now or later. It does not talk to Apple or Google itself; channel workers do.' },
-    { id: 'redis', label: 'Redis', sub: 'prefs · dedupe · limits', kind: 'cache', x: 4, y: 2, desc: 'Fast shared memory for three jobs: a {{cache-aside}} copy of user preferences, short-lived deduplication keys, and per-user rate-limit counters. Losing Redis degrades the system but never loses a notification, because PostgreSQL is the source of truth.' },
+    { id: 'cmt', label: 'Comments API', sub: 'FastAPI', kind: 'service', x: 0, y: 1, desc: 'Owns comments. It does not send notifications itself: it records that something happened (an event) and lets the notification system react. This keeps the services decoupled.' },
+    { id: 'cdb', label: 'Comments DB', sub: 'PostgreSQL + outbox', kind: 'db', x: 1, y: 1, desc: 'Stores comments and an `outbox` table. Writing the comment and the outbox row in one transaction is the {{outbox pattern}}: either both exist or neither does.' },
+    { id: 'bus', label: 'Event log', sub: 'Kafka · comment.created', kind: 'queue', x: 2, y: 0, desc: 'A durable, ordered, replayable log of business events. Many consumers (notifications, search indexing, analytics) read the same event independently, each with its own {{consumer group}}.' },
+    { id: 'ns', label: 'Notification service', sub: 'FastAPI consumer', kind: 'service', x: 2, y: 1, icon: 'bell', desc: 'The brain. It turns a business event into notifications: who should get it, on which channels, with which text, now or later. It does not talk to Apple or Google itself; channel workers do.' },
+    { id: 'redis', label: 'Redis', sub: 'prefs · dedupe · limits', kind: 'cache', x: 2, y: 2, desc: 'Fast shared memory for three jobs: a {{cache-aside}} copy of user preferences, short-lived deduplication keys, and per-user rate-limit counters. Losing Redis degrades the system but never loses a notification, because PostgreSQL is the source of truth.' },
     { id: 'ndb', label: 'Notification DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 2, desc: 'Source of truth for notifications, deliveries (one row per channel), device tokens and preferences. Delivery status lives here so support can answer "did Bob get it?".' },
-    { id: 'q', label: 'Channel queues', sub: 'push · email · sms', kind: 'queue', x: 3, y: 1, desc: 'One queue (topic) per channel. If the email provider slows down, only the email queue grows; push keeps flowing. Each queue has its own {{dead-letter queue}}.' },
-    { id: 'pw', label: 'Push worker', sub: 'HTTP/2 client', kind: 'worker', x: 2, y: 1, desc: 'Stateless workers that take a push job, look up Bob\'s device tokens, call APNs (iOS) or FCM (Android), and record the result. Scale them by adding instances.' },
-    { id: 'apns', label: 'APNs / FCM', sub: 'Apple · Google', kind: 'external', x: 1, y: 1, desc: 'Apple Push Notification service and Firebase Cloud Messaging. Only they can wake a phone. They accept the message, store it briefly if the phone is offline, and deliver it when it reconnects.' },
-    { id: 'bob', label: 'Bob\'s phone', sub: 'iOS / Android', kind: 'client', x: 0, y: 1, icon: 'phone', desc: 'The recipient. The operating system shows the banner even when the app is closed; tapping it opens the deep link carried in the payload.' },
-    { id: 'ew', label: 'Email worker', sub: 'templating · SMTP API', kind: 'worker', x: 2, y: 2, icon: 'mail', desc: 'Renders the HTML and plain-text email, adds unsubscribe headers, and calls the email provider. Email is slower and can be batched into digests.' },
-    { id: 'ses', label: 'Email provider', sub: 'Amazon SES', kind: 'external', x: 1, y: 2, icon: 'mail', desc: 'Sends the email from authenticated domains (SPF, DKIM, DMARC) and reports bounces and complaints back through webhooks.' }
+    { id: 'q', label: 'Channel queues', sub: 'push · email · sms', kind: 'queue', x: 3, y: 0, desc: 'One queue (topic) per channel. If the email provider slows down, only the email queue grows; push keeps flowing. Each queue has its own {{dead-letter queue}}.' },
+    { id: 'pw', label: 'Push worker', sub: 'HTTP/2 client', kind: 'worker', x: 3, y: 1, desc: 'Stateless workers that take a push job, look up Bob\'s device tokens, call APNs (iOS) or FCM (Android), and record the result. Scale them by adding instances.' },
+    { id: 'apns', label: 'APNs / FCM', sub: 'Apple · Google', kind: 'external', x: 4, y: 1, desc: 'Apple Push Notification service and Firebase Cloud Messaging. Only they can wake a phone. They accept the message, store it briefly if the phone is offline, and deliver it when it reconnects.' },
+    { id: 'bob', label: 'Bob\'s phone', sub: 'iOS / Android', kind: 'client', x: 5, y: 1, icon: 'phone', desc: 'The recipient. The operating system shows the banner even when the app is closed; tapping it opens the deep link carried in the payload.' },
+    { id: 'ew', label: 'Email worker', sub: 'templating · SMTP API', kind: 'worker', x: 4, y: 0, icon: 'mail', desc: 'Renders the HTML and plain-text email, adds unsubscribe headers, and calls the email provider. Email is slower and can be batched into digests.' },
+    { id: 'ses', label: 'Email provider', sub: 'Amazon SES', kind: 'external', x: 5, y: 0, icon: 'mail', desc: 'Sends the email from authenticated domains (SPF, DKIM, DMARC) and reports bounces and complaints back through webhooks.' }
   ],
   steps: [
     {
@@ -1662,19 +1662,19 @@ flow({
     { label: 'Write rate', value: '≈ 2 MB/s', note: '2,000 × 1 KB. Times 3 replicas = 6 MB/s of disk writes across the cluster.' },
     { label: 'Retention 7 days', value: '≈ 1.2 TB raw', note: 'At the peak rate all day: 2 MB/s × 604,800 s. Replicated 3× ≈ 3.6 TB.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
     { id: 'web', label: 'Checkout page', sub: 'Next.js', kind: 'client', x: 0, y: 0, desc: 'The shopper\'s browser. It only talks to the Orders API.' },
     { id: 'orders', label: 'Orders API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Owns orders. Writes the order and an outbox row in one transaction, then forgets about who needs to know.' },
-    { id: 'odb', label: 'Orders DB', sub: 'PostgreSQL + outbox', kind: 'db', x: 2, y: 0, desc: 'Source of truth for orders. Its `outbox` table is read by a relay (or Debezium {{cdc}}) that publishes to Kafka.' },
-    { id: 'kafka', label: 'Kafka', sub: 'topic orders · 12 partitions', kind: 'queue', x: 2, y: 1, desc: 'A replicated, partitioned, append-only log. It keeps every event for the retention period whether or not anyone has read it. Consumers track their own position.' },
-    { id: 'reg', label: 'Schema registry', sub: 'Avro / JSON Schema', kind: 'service', x: 3, y: 0, desc: 'Stores the versions of each event schema and rejects producers that would break existing consumers. Optional but valuable once many teams share topics.' },
-    { id: 'inv', label: 'Inventory consumer', sub: 'group inventory', kind: 'worker', x: 1, y: 1, desc: 'Reserves stock for each order. Must be idempotent because it can see the same event twice.' },
-    { id: 'idb', label: 'Inventory DB', sub: 'PostgreSQL', kind: 'db', x: 0, y: 1, desc: 'Stock levels plus a `processed_events` table used for deduplication.' },
-    { id: 'mail', label: 'Email consumer', sub: 'group emails', kind: 'worker', x: 1, y: 2, icon: 'mail', desc: 'Sends the confirmation email. Calls an external provider, so it is the consumer most likely to fail transiently.' },
-    { id: 'dlq', label: 'Retry + DLQ topics', sub: 'orders.emails.retry / .dlq', kind: 'queue', x: 0, y: 2, desc: 'Side topics where failing events wait before a retry, and where they finally rest when retries are exhausted.' },
-    { id: 'ana', label: 'Analytics consumer', sub: 'group analytics', kind: 'worker', x: 2, y: 2, icon: 'chart', desc: 'Batches events and loads them into the warehouse. It tolerates minutes of delay but wants high throughput.' },
-    { id: 'wh', label: 'Warehouse', sub: 'ClickHouse / BigQuery', kind: 'db', x: 3, y: 2, desc: 'A {{columnar storage}} database for {{olap}} queries such as revenue per hour.' }
+    { id: 'odb', label: 'Orders DB', sub: 'PostgreSQL + outbox', kind: 'db', x: 1, y: 1, desc: 'Source of truth for orders. Its `outbox` table is read by a relay (or Debezium {{cdc}}) that publishes to Kafka.' },
+    { id: 'kafka', label: 'Kafka', sub: 'topic orders · 12 partitions', kind: 'queue', x: 1, y: 2, desc: 'A replicated, partitioned, append-only log. It keeps every event for the retention period whether or not anyone has read it. Consumers track their own position.' },
+    { id: 'reg', label: 'Schema registry', sub: 'Avro / JSON Schema', kind: 'service', x: 2, y: 0, desc: 'Stores the versions of each event schema and rejects producers that would break existing consumers. Optional but valuable once many teams share topics.' },
+    { id: 'inv', label: 'Inventory consumer', sub: 'group inventory', kind: 'worker', x: 2, y: 1, desc: 'Reserves stock for each order. Must be idempotent because it can see the same event twice.' },
+    { id: 'idb', label: 'Inventory DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Stock levels plus a `processed_events` table used for deduplication.' },
+    { id: 'mail', label: 'Email consumer', sub: 'group emails', kind: 'worker', x: 2, y: 2, icon: 'mail', desc: 'Sends the confirmation email. Calls an external provider, so it is the consumer most likely to fail transiently.' },
+    { id: 'dlq', label: 'Retry + DLQ topics', sub: 'orders.emails.retry / .dlq', kind: 'queue', x: 3, y: 2, desc: 'Side topics where failing events wait before a retry, and where they finally rest when retries are exhausted.' },
+    { id: 'ana', label: 'Analytics consumer', sub: 'group analytics', kind: 'worker', x: 2, y: 3, icon: 'chart', desc: 'Batches events and loads them into the warehouse. It tolerates minutes of delay but wants high throughput.' },
+    { id: 'wh', label: 'Warehouse', sub: 'ClickHouse / BigQuery', kind: 'db', x: 3, y: 3, desc: 'A {{columnar storage}} database for {{olap}} queries such as revenue per hour.' }
   ],
   steps: [
     {
@@ -1993,18 +1993,18 @@ flow({
     { label: 'Deliveries / s', value: '≈ 870', note: '75M ÷ 86,400. Plan for bursts of 10×.' },
     { label: 'Concurrency needed', value: '≈ 8,700 in flight', note: 'At peak 8,700 / s × 1 s average latency (Little\'s law: concurrency = rate × time).' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 5, rows: 4 },
   nodes: [
-    { id: 'dash', label: 'Developer dashboard', sub: 'Next.js', kind: 'client', x: 0, y: 0, desc: 'Where customers add endpoints, see delivery logs, rotate secrets and replay events.' },
-    { id: 'api', label: 'Webhooks API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Manages endpoints and secrets, validates URLs, serves delivery logs.' },
-    { id: 'db', label: 'Webhooks DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Endpoints, subscriptions, events, and one row per delivery attempt.' },
-    { id: 'src', label: 'Billing service', sub: 'event source', kind: 'service', x: 3, y: 0, desc: 'Any internal service that produces events (here: an invoice was paid). It publishes to the internal event bus and knows nothing about customer endpoints.' },
-    { id: 'disp', label: 'Dispatcher', sub: 'fans out', kind: 'worker', x: 3, y: 1, desc: 'Consumes internal events, finds every endpoint subscribed to the event type, and creates one delivery task per endpoint.' },
-    { id: 'q', label: 'Delivery queue', sub: 'per-endpoint lanes', kind: 'queue', x: 2, y: 1, desc: 'Tasks wait here. Partitioning by endpoint means one slow customer only backs up their own lane.' },
-    { id: 'wk', label: 'Delivery workers', sub: 'async HTTP', kind: 'worker', x: 1, y: 1, desc: 'Sign and send the HTTP request through an egress proxy, record the result, schedule retries.' },
-    { id: 'proxy', label: 'Egress proxy', sub: 'SSRF filter', kind: 'edge', x: 1, y: 2, desc: 'All outbound webhook traffic leaves through here. It resolves DNS itself and refuses private, loopback and metadata addresses.' },
-    { id: 'cust', label: 'Customer server', sub: 'https://shop.example/hooks', kind: 'external', x: 0, y: 2, desc: 'The customer\'s own endpoint. You control nothing about it: it can be slow, down, return HTML errors, or redirect.' },
-    { id: 'sched', label: 'Retry scheduler', sub: 'due attempts', kind: 'worker', x: 2, y: 2, icon: 'clock', desc: 'Finds deliveries whose next attempt is due and puts them back on the queue.' }
+    { id: 'dash', label: 'Developer dashboard', sub: 'Next.js', kind: 'client', x: 2, y: 3, desc: 'Where customers add endpoints, see delivery logs, rotate secrets and replay events.' },
+    { id: 'api', label: 'Webhooks API', sub: 'FastAPI', kind: 'service', x: 3, y: 3, desc: 'Manages endpoints and secrets, validates URLs, serves delivery logs.' },
+    { id: 'db', label: 'Webhooks DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 2, desc: 'Endpoints, subscriptions, events, and one row per delivery attempt.' },
+    { id: 'src', label: 'Billing service', sub: 'event source', kind: 'service', x: 0, y: 1, desc: 'Any internal service that produces events (here: an invoice was paid). It publishes to the internal event bus and knows nothing about customer endpoints.' },
+    { id: 'disp', label: 'Dispatcher', sub: 'fans out', kind: 'worker', x: 0, y: 3, desc: 'Consumes internal events, finds every endpoint subscribed to the event type, and creates one delivery task per endpoint.' },
+    { id: 'q', label: 'Delivery queue', sub: 'per-endpoint lanes', kind: 'queue', x: 1, y: 0, desc: 'Tasks wait here. Partitioning by endpoint means one slow customer only backs up their own lane.' },
+    { id: 'wk', label: 'Delivery workers', sub: 'async HTTP', kind: 'worker', x: 2, y: 1, desc: 'Sign and send the HTTP request through an egress proxy, record the result, schedule retries.' },
+    { id: 'proxy', label: 'Egress proxy', sub: 'SSRF filter', kind: 'edge', x: 3, y: 0, desc: 'All outbound webhook traffic leaves through here. It resolves DNS itself and refuses private, loopback and metadata addresses.' },
+    { id: 'cust', label: 'Customer server', sub: 'https://shop.example/hooks', kind: 'external', x: 4, y: 1, desc: 'The customer\'s own endpoint. You control nothing about it: it can be slow, down, return HTML errors, or redirect.' },
+    { id: 'sched', label: 'Retry scheduler', sub: 'due attempts', kind: 'worker', x: 1, y: 2, icon: 'clock', desc: 'Finds deliveries whose next attempt is due and puts them back on the queue.' }
   ],
   steps: [
     {
@@ -2514,13 +2514,13 @@ flow({
   },
   grid: { cols: 4, rows: 2 },
   nodes: [
-    { id: 'br', label: 'Browser', sub: 'user', kind: 'client', icon: 'user', x: 0, y: 0, desc: 'The user agent. It follows redirects between your site and Google; it is where state and PKCE values must be protected.' },
-    { id: 'next', label: 'Next.js server', sub: 'route handlers', kind: 'service', x: 1, y: 0, desc: 'Your web server (Next.js route handlers or Auth.js). It is the OAuth **client**: it starts the flow, receives the callback and exchanges the code. Being a server, it can keep a client secret.' },
-    { id: 'google', label: 'Google', sub: 'authorization server', kind: 'external', x: 2, y: 0, icon: 'lock', desc: 'The identity provider. Authenticates the user, asks for consent, issues an authorization code, then tokens. Its OIDC discovery document lists every endpoint.' },
+    { id: 'br', label: 'Browser', sub: 'user', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'The user agent. It follows redirects between your site and Google; it is where state and PKCE values must be protected.' },
+    { id: 'next', label: 'Next.js server', sub: 'route handlers', kind: 'service', x: 0, y: 0, desc: 'Your web server (Next.js route handlers or Auth.js). It is the OAuth **client**: it starts the flow, receives the callback and exchanges the code. Being a server, it can keep a client secret.' },
+    { id: 'google', label: 'Google', sub: 'authorization server', kind: 'external', x: 1, y: 0, icon: 'lock', desc: 'The identity provider. Authenticates the user, asks for consent, issues an authorization code, then tokens. Its OIDC discovery document lists every endpoint.' },
     { id: 'jwks', label: 'Google JWKS', sub: 'public keys', kind: 'external', x: 3, y: 0, icon: 'lock', desc: 'The URL publishing Google\'s current public signing keys. Your backend fetches and caches them to verify ID token signatures locally.' },
     { id: 'api', label: 'Auth API', sub: 'FastAPI', kind: 'service', x: 2, y: 1, desc: 'Your backend. Verifies the ID token, finds or creates the user, and creates your own session. Google\'s tokens are used once, here, and then your session takes over.' },
     { id: 'db', label: 'Users DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Users and their linked identities (`provider`, `provider_subject`), plus refresh-token families for your own sessions.' },
-    { id: 'redis', label: 'Redis', sub: 'sessions', kind: 'cache', x: 1, y: 1, desc: 'Fast session lookup and revocation. Deleting a key signs a device out instantly.' }
+    { id: 'redis', label: 'Redis', sub: 'sessions', kind: 'cache', x: 2, y: 0, desc: 'Fast session lookup and revocation. Deleting a key signs a device out instantly.' }
   ],
   steps: [
     {
@@ -3022,7 +3022,7 @@ flow({
   grid: { cols: 4, rows: 2 },
   nodes: [
     { id: 'cli', label: 'API client', sub: 'key ak_live_42', kind: 'client', x: 0, y: 0, desc: 'A customer\'s script calling your public API with an API key.' },
-    { id: 'lb', label: 'Load balancer', sub: 'L7', kind: 'edge', icon: 'lb', x: 1, y: 0, desc: 'Spreads requests over 40 API instances. Each request can land on any instance, which is why a per-instance counter would be wrong.' },
+    { id: 'lb', label: 'Load balancer', sub: 'L7', kind: 'edge', icon: 'lb', x: 1, y: 1, desc: 'Spreads requests over 40 API instances. Each request can land on any instance, which is why a per-instance counter would be wrong.' },
     { id: 'mw', label: 'Rate-limit middleware', sub: 'in each FastAPI instance', kind: 'service', x: 2, y: 0, desc: 'Runs before the route handler: identifies the caller, picks the rule, asks Redis for a decision, sets headers.' },
     { id: 'redis', label: 'Redis', sub: 'buckets + Lua', kind: 'cache', x: 3, y: 0, desc: 'Holds one small hash per caller (tokens, last refill time). A Lua script reads, refills, decides and writes in one atomic step.' },
     { id: 'cfg', label: 'Plan config', sub: 'PostgreSQL → memory', kind: 'db', x: 3, y: 1, desc: 'Limits per plan and endpoint. Loaded into each instance\'s memory and refreshed every minute; never queried per request.' },
@@ -3519,17 +3519,17 @@ flow({
     { label: 'Timeline writes', value: '≈ 230,000 / s', note: '1,160 posts × 200 followers on average. That is why celebrities are left out of fan-out.' },
     { label: 'Timeline memory', value: '≈ 320 GB raw', note: '50M timelines × 800 entries × 8-byte id; sorted-set overhead roughly doubles it, so shard Redis.' }
   ],
-  grid: { cols: 5, rows: 2 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
     { id: 'app', label: 'Maya\'s app', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'The author. Posts a photo with a caption.' },
     { id: 'reader', label: 'Leo\'s app', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'A follower of Maya and of one celebrity. Opens the home feed.' },
     { id: 'posts', label: 'Post service', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Creates posts and publishes a PostCreated event through the outbox.' },
     { id: 'pdb', label: 'Posts DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Posts, sharded by author id. Source of truth for content.' },
     { id: 'kafka', label: 'Post events', sub: 'Kafka', kind: 'queue', x: 3, y: 0, desc: 'PostCreated events, partitioned by author id.' },
-    { id: 'fan', label: 'Fan-out workers', sub: 'Python', kind: 'worker', x: 4, y: 0, desc: 'For each new post, push its id into each active follower\'s timeline, unless the author is a celebrity.' },
-    { id: 'graph', label: 'Social graph', sub: 'PostgreSQL', kind: 'db', icon: 'spider', x: 4, y: 1, desc: 'Who follows whom, indexed both ways, plus cached follower counts.' },
+    { id: 'fan', label: 'Fan-out workers', sub: 'Python', kind: 'worker', x: 3, y: 2, desc: 'For each new post, push its id into each active follower\'s timeline, unless the author is a celebrity.' },
+    { id: 'graph', label: 'Social graph', sub: 'PostgreSQL', kind: 'db', icon: 'spider', x: 4, y: 2, desc: 'Who follows whom, indexed both ways, plus cached follower counts.' },
     { id: 'tl', label: 'Timelines', sub: 'Redis', kind: 'cache', x: 3, y: 1, desc: 'One sorted set per user: post ids scored by time, capped at 800 entries.' },
-    { id: 'pcache', label: 'Post cache', sub: 'Redis', kind: 'cache', x: 2, y: 1, desc: 'Post bodies and counters by id, so hydrating a page is one MGET.' },
+    { id: 'pcache', label: 'Post cache', sub: 'Redis', kind: 'cache', x: 2, y: 2, desc: 'Post bodies and counters by id, so hydrating a page is one MGET.' },
     { id: 'feed', label: 'Feed service', sub: 'FastAPI', kind: 'service', x: 1, y: 1, desc: 'Builds a page of the feed: reads the timeline, merges celebrity posts, ranks, hydrates.' }
   ],
   steps: [
@@ -3782,18 +3782,18 @@ flow({
     { label: 'Messages', value: '≈ 230,000 / s', note: '50M users × 400 messages a day ÷ 86,400 s (peaks ×2).' },
     { label: 'Storage', value: '≈ 2 TB / day', note: '20B messages × about 100 bytes, before replication (×3).' }
   ],
-  grid: { cols: 5, rows: 2 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'ana', label: 'Ana\'s app', sub: 'Next.js PWA', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'The sender, online, with an open WebSocket to gateway A.' },
-    { id: 'gwa', label: 'Gateway A', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 1, y: 0, desc: 'Holds Ana\'s socket. Gateways only move bytes and authenticate; no business logic.' },
-    { id: 'chat', label: 'Chat service', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Validates membership, assigns the sequence number, stores the message, routes it.' },
-    { id: 'store', label: 'Message store', sub: 'Cassandra', kind: 'db', x: 3, y: 0, desc: 'Messages partitioned by conversation, clustered by sequence: one partition read returns a page in order.' },
-    { id: 'push', label: 'Push service', sub: 'APNs / FCM', kind: 'external', icon: 'bell', x: 4, y: 0, desc: 'Wakes offline members\' phones. Details in the notification flow.' },
-    { id: 'reg', label: 'Session registry', sub: 'Redis', kind: 'cache', x: 2, y: 1, desc: 'user_id → gateway ids where that user has an open socket (one per device), with a TTL refreshed by heartbeats.' },
-    { id: 'bus', label: 'Gateway bus', sub: 'Redis Pub/Sub', kind: 'queue', x: 3, y: 1, desc: 'One channel per gateway. The chat service publishes a message to the channel of each gateway that holds a recipient.' },
-    { id: 'gwb', label: 'Gateway B', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 1, y: 1, desc: 'Holds Leo\'s socket. Subscribed to its own channel on the bus.' },
-    { id: 'leo', label: 'Leo\'s app', sub: 'online', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'A group member who is online on another gateway.' },
-    { id: 'sam', label: 'Sam\'s phone', sub: 'offline', kind: 'client', icon: 'phone', x: 4, y: 1, desc: 'A group member with no open socket: gets a push and syncs later.' }
+    { id: 'ana', label: 'Ana\'s app', sub: 'Next.js PWA', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'The sender, online, with an open WebSocket to gateway A.' },
+    { id: 'gwa', label: 'Gateway A', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 1, y: 2, desc: 'Holds Ana\'s socket. Gateways only move bytes and authenticate; no business logic.' },
+    { id: 'chat', label: 'Chat service', sub: 'FastAPI', kind: 'service', x: 1, y: 1, desc: 'Validates membership, assigns the sequence number, stores the message, routes it.' },
+    { id: 'store', label: 'Message store', sub: 'Cassandra', kind: 'db', x: 1, y: 0, desc: 'Messages partitioned by conversation, clustered by sequence: one partition read returns a page in order.' },
+    { id: 'push', label: 'Push service', sub: 'APNs / FCM', kind: 'external', icon: 'bell', x: 2, y: 0, desc: 'Wakes offline members\' phones. Details in the notification flow.' },
+    { id: 'reg', label: 'Session registry', sub: 'Redis', kind: 'cache', x: 2, y: 2, desc: 'user_id → gateway ids where that user has an open socket (one per device), with a TTL refreshed by heartbeats.' },
+    { id: 'bus', label: 'Gateway bus', sub: 'Redis Pub/Sub', kind: 'queue', x: 2, y: 1, desc: 'One channel per gateway. The chat service publishes a message to the channel of each gateway that holds a recipient.' },
+    { id: 'gwb', label: 'Gateway B', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 3, y: 1, desc: 'Holds Leo\'s socket. Subscribed to its own channel on the bus.' },
+    { id: 'leo', label: 'Leo\'s app', sub: 'online', kind: 'client', icon: 'phone', x: 4, y: 1, desc: 'A group member who is online on another gateway.' },
+    { id: 'sam', label: 'Sam\'s phone', sub: 'offline', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'A group member with no open socket: gets a push and syncs later.' }
   ],
   steps: [
     {
@@ -4618,18 +4618,18 @@ flow({
     { label: '3DS rate', value: '≈ 20–40%', note: 'Varies by country and amount; in the EU, SCA applies to most online card payments.' },
     { label: 'Webhooks', value: '≈ 3 per order', note: 'payment_intent.created / succeeded / charge updates. Expect duplicates and out-of-order delivery.' }
   ],
-  grid: { cols: 5, rows: 2 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'browser', label: 'Checkout page', sub: 'Next.js + Stripe.js', kind: 'client', icon: 'card', x: 0, y: 0, desc: 'Renders Stripe\'s Payment Element: card fields live in an iframe served by Stripe.' },
-    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Creates the order and the PaymentIntent, with idempotency keys on both sides.' },
-    { id: 'db', label: 'Orders DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Orders with a status machine, payment attempts, and processed webhook ids.' },
+    { id: 'browser', label: 'Checkout page', sub: 'Next.js + Stripe.js', kind: 'client', icon: 'card', x: 0, y: 2, desc: 'Renders Stripe\'s Payment Element: card fields live in an iframe served by Stripe.' },
+    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', x: 1, y: 2, desc: 'Creates the order and the PaymentIntent, with idempotency keys on both sides.' },
+    { id: 'db', label: 'Orders DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Orders with a status machine, payment attempts, and processed webhook ids.' },
     { id: 'psp', label: 'Stripe', sub: 'PSP', kind: 'external', icon: 'card', x: 1, y: 1, desc: 'Payment service provider: tokenises the card, talks to card networks and banks.' },
-    { id: 'bank', label: 'Card issuer', sub: 'Leo\'s bank (3DS)', kind: 'external', icon: 'lock', x: 0, y: 1, desc: 'Approves or declines, and may challenge Leo in its banking app.' },
-    { id: 'hook', label: 'Webhook receiver', sub: 'FastAPI', kind: 'service', icon: 'bell', x: 2, y: 1, desc: 'Verifies Stripe\'s signature, records the event, enqueues processing, answers 200 fast.' },
-    { id: 'q', label: 'Payment events', sub: 'queue', kind: 'queue', x: 3, y: 1, desc: 'Decouples webhook receipt from fulfilment so slow work never makes Stripe retry.' },
+    { id: 'bank', label: 'Card issuer', sub: 'Leo\'s bank (3DS)', kind: 'external', icon: 'lock', x: 2, y: 1, desc: 'Approves or declines, and may challenge Leo in its banking app.' },
+    { id: 'hook', label: 'Webhook receiver', sub: 'FastAPI', kind: 'service', icon: 'bell', x: 1, y: 0, desc: 'Verifies Stripe\'s signature, records the event, enqueues processing, answers 200 fast.' },
+    { id: 'q', label: 'Payment events', sub: 'queue', kind: 'queue', x: 2, y: 0, desc: 'Decouples webhook receipt from fulfilment so slow work never makes Stripe retry.' },
     { id: 'ful', label: 'Fulfilment', sub: 'worker', kind: 'worker', x: 3, y: 0, desc: 'Marks the order paid, issues the ticket, writes ledger entries, sends the receipt.' },
     { id: 'ledger', label: 'Ledger', sub: 'PostgreSQL', kind: 'db', icon: 'chart', x: 4, y: 0, desc: 'Append-only double-entry journal. Every money movement is two entries that sum to zero.' },
-    { id: 'recon', label: 'Reconciliation', sub: 'nightly job', kind: 'worker', icon: 'clock', x: 4, y: 1, desc: 'Compares the ledger with Stripe\'s balance transactions and payout reports.' }
+    { id: 'recon', label: 'Reconciliation', sub: 'nightly job', kind: 'worker', icon: 'clock', x: 0, y: 1, desc: 'Compares the ledger with Stripe\'s balance transactions and payout reports.' }
   ],
   steps: [
     {
@@ -4900,15 +4900,15 @@ flow({
   ],
   grid: { cols: 5, rows: 2 },
   nodes: [
-    { id: 'input', label: 'Search box', sub: 'Next.js', kind: 'client', icon: 'search', x: 0, y: 0, desc: 'Debounces keystrokes, cancels stale requests, renders the dropdown with keyboard navigation.' },
-    { id: 'cdn', label: 'CDN edge', sub: 'cache by prefix', kind: 'edge', icon: 'cdn', x: 1, y: 0, desc: 'Caches responses for /suggest?q=co for a few minutes. Popular prefixes never reach the origin.' },
-    { id: 'svc', label: 'Suggest service', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Holds the prefix index in memory. Looks up the node for the prefix and returns its precomputed top list.' },
-    { id: 'trie', label: 'Prefix index', sub: 'in-memory trie', kind: 'cache', icon: 'tree', x: 3, y: 0, desc: 'A trie where every node stores the top 8 completions below it, so a lookup is O(prefix length).' },
-    { id: 'personal', label: 'Recent searches', sub: 'Redis', kind: 'cache', x: 4, y: 0, desc: 'Per-user list of the last 20 searches, merged in for signed-in users.' },
-    { id: 'log', label: 'Query log', sub: 'Kafka', kind: 'queue', x: 2, y: 1, desc: 'Every submitted search (not every keystroke) is logged as an event.' },
-    { id: 'batch', label: 'Aggregation job', sub: 'Spark, daily + hourly', kind: 'worker', icon: 'chart', x: 3, y: 1, desc: 'Counts queries with time decay, removes blocked terms, and builds a new trie snapshot.' },
-    { id: 'snap', label: 'Index snapshots', sub: 'S3', kind: 'storage', x: 4, y: 1, desc: 'Versioned serialized tries. Suggest servers download the newest and swap it in.' },
-    { id: 'results', label: 'Search page', sub: 'Next.js', kind: 'client', x: 0, y: 1, desc: 'Where the user lands after picking a suggestion or pressing Enter.' }
+    { id: 'input', label: 'Search box', sub: 'Next.js', kind: 'client', icon: 'search', x: 2, y: 0, desc: 'Debounces keystrokes, cancels stale requests, renders the dropdown with keyboard navigation.' },
+    { id: 'cdn', label: 'CDN edge', sub: 'cache by prefix', kind: 'edge', icon: 'cdn', x: 3, y: 0, desc: 'Caches responses for /suggest?q=co for a few minutes. Popular prefixes never reach the origin.' },
+    { id: 'svc', label: 'Suggest service', sub: 'FastAPI', kind: 'service', x: 3, y: 1, desc: 'Holds the prefix index in memory. Looks up the node for the prefix and returns its precomputed top list.' },
+    { id: 'trie', label: 'Prefix index', sub: 'in-memory trie', kind: 'cache', icon: 'tree', x: 4, y: 0, desc: 'A trie where every node stores the top 8 completions below it, so a lookup is O(prefix length).' },
+    { id: 'personal', label: 'Recent searches', sub: 'Redis', kind: 'cache', x: 4, y: 1, desc: 'Per-user list of the last 20 searches, merged in for signed-in users.' },
+    { id: 'log', label: 'Query log', sub: 'Kafka', kind: 'queue', x: 0, y: 1, desc: 'Every submitted search (not every keystroke) is logged as an event.' },
+    { id: 'batch', label: 'Aggregation job', sub: 'Spark, daily + hourly', kind: 'worker', icon: 'chart', x: 1, y: 1, desc: 'Counts queries with time decay, removes blocked terms, and builds a new trie snapshot.' },
+    { id: 'snap', label: 'Index snapshots', sub: 'S3', kind: 'storage', x: 2, y: 1, desc: 'Versioned serialized tries. Suggest servers download the newest and swap it in.' },
+    { id: 'results', label: 'Search page', sub: 'Next.js', kind: 'client', x: 1, y: 0, desc: 'Where the user lands after picking a suggestion or pressing Enter.' }
   ],
   steps: [
     {
@@ -5352,18 +5352,18 @@ flow({
     { label: 'Ride requests', value: '≈ 230 / s', note: '20M trips a day ÷ 86,400 (peaks ×3).' },
     { label: 'Geo index memory', value: '≈ 100 MB', note: '1M members × about 100 bytes in a Redis GEO set; split by city anyway for load.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
-    { id: 'driver', label: 'Driver app', sub: 'mobile', kind: 'client', icon: 'car', x: 0, y: 0, desc: 'Sends location every 4 s while online; receives trip offers.' },
-    { id: 'loc', label: 'Location service', sub: 'FastAPI WS', kind: 'edge', icon: 'globe', x: 1, y: 0, desc: 'Ingests pings over WebSocket, updates the geo index, forwards to the stream.' },
-    { id: 'geo', label: 'Geo index', sub: 'Redis GEO (per city)', kind: 'cache', icon: 'globe', x: 1, y: 1, desc: 'Available drivers as a geospatial sorted set: GEOSEARCH by radius in milliseconds.' },
-    { id: 'stream', label: 'Location stream', sub: 'Kafka', kind: 'queue', x: 2, y: 0, desc: 'All pings, for trip tracking, ETAs, surge pricing and analytics.' },
-    { id: 'eta', label: 'ETA / routing', sub: 'road graph', kind: 'service', icon: 'gauge', x: 3, y: 0, desc: 'Computes driving time on the road network (straight-line distance lies: rivers, one-way streets).' },
+    { id: 'driver', label: 'Driver app', sub: 'mobile', kind: 'client', icon: 'car', x: 2, y: 1, desc: 'Sends location every 4 s while online; receives trip offers.' },
+    { id: 'loc', label: 'Location service', sub: 'FastAPI WS', kind: 'edge', icon: 'globe', x: 2, y: 0, desc: 'Ingests pings over WebSocket, updates the geo index, forwards to the stream.' },
+    { id: 'geo', label: 'Geo index', sub: 'Redis GEO (per city)', kind: 'cache', icon: 'globe', x: 3, y: 1, desc: 'Available drivers as a geospatial sorted set: GEOSEARCH by radius in milliseconds.' },
+    { id: 'stream', label: 'Location stream', sub: 'Kafka', kind: 'queue', x: 3, y: 0, desc: 'All pings, for trip tracking, ETAs, surge pricing and analytics.' },
+    { id: 'eta', label: 'ETA / routing', sub: 'road graph', kind: 'service', icon: 'gauge', x: 3, y: 2, desc: 'Computes driving time on the road network (straight-line distance lies: rivers, one-way streets).' },
     { id: 'rider', label: 'Rider app', sub: 'Next.js PWA', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Ana requests a ride from Place de l\'Université to Ottignies station.' },
     { id: 'trips', label: 'Trip service', sub: 'FastAPI', kind: 'service', x: 1, y: 2, desc: 'Owns the trip state machine: requested → offered → accepted → arriving → on_trip → completed.' },
-    { id: 'match', label: 'Matcher', sub: 'Python workers', kind: 'worker', icon: 'cpu', x: 2, y: 1, desc: 'Finds candidates, ranks them by ETA, offers the trip to one driver at a time.' },
-    { id: 'lock', label: 'Driver locks', sub: 'Redis', kind: 'cache', icon: 'lock', x: 3, y: 1, desc: 'SET NX with a TTL: the first matcher to lock a driver wins; others skip that driver.' },
-    { id: 'db', label: 'Trips DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Durable trip records, fares and history.' }
+    { id: 'match', label: 'Matcher', sub: 'Python workers', kind: 'worker', icon: 'cpu', x: 2, y: 2, desc: 'Finds candidates, ranks them by ETA, offers the trip to one driver at a time.' },
+    { id: 'lock', label: 'Driver locks', sub: 'Redis', kind: 'cache', icon: 'lock', x: 3, y: 3, desc: 'SET NX with a TTL: the first matcher to lock a driver wins; others skip that driver.' },
+    { id: 'db', label: 'Trips DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 3, desc: 'Durable trip records, fares and history.' }
   ],
   steps: [
     {
@@ -5693,12 +5693,12 @@ flow({
   grid: { cols: 5, rows: 3 },
   nodes: [
     { id: 'client', label: 'Client', sub: 'SET config=v2', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Sends commands to the leader; followers redirect it there.' },
-    { id: 's1', label: 'S1', sub: 'leader, term 4', kind: 'service', icon: 'flag', x: 2, y: 1, desc: 'Accepts commands, appends them to its log, sends AppendEntries to followers, also as heartbeats.' },
-    { id: 's2', label: 'S2', sub: 'follower', kind: 'service', icon: 'server', x: 1, y: 0, desc: 'Appends entries from the leader if its log matches at the previous index.' },
-    { id: 's3', label: 'S3', sub: 'follower', kind: 'service', icon: 'server', x: 3, y: 0, desc: 'Follower. Its election timer resets on every heartbeat.' },
-    { id: 's4', label: 'S4', sub: 'follower', kind: 'service', icon: 'server', x: 1, y: 2, desc: 'Follower.' },
-    { id: 's5', label: 'S5', sub: 'follower', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'Follower.' },
-    { id: 'sm', label: 'State machine', sub: 'key-value store', kind: 'db', icon: 'db', x: 4, y: 1, desc: 'Each server applies committed entries in log order, so all five reach the same state.' }
+    { id: 's1', label: 'S1', sub: 'leader, term 4', kind: 'service', icon: 'flag', x: 1, y: 1, desc: 'Accepts commands, appends them to its log, sends AppendEntries to followers, also as heartbeats.' },
+    { id: 's2', label: 'S2', sub: 'follower', kind: 'service', icon: 'server', x: 2, y: 0, desc: 'Appends entries from the leader if its log matches at the previous index.' },
+    { id: 's3', label: 'S3', sub: 'follower', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Follower. Its election timer resets on every heartbeat.' },
+    { id: 's4', label: 'S4', sub: 'follower', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'Follower.' },
+    { id: 's5', label: 'S5', sub: 'follower', kind: 'service', icon: 'server', x: 4, y: 1, desc: 'Follower.' },
+    { id: 'sm', label: 'State machine', sub: 'key-value store', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'Each server applies committed entries in log order, so all five reach the same state.' }
   ],
   pseudo: `
 leader.on_command(cmd): log.append((term=4, cmd)); send AppendEntries(prevIndex, prevTerm, [entry])
@@ -5938,10 +5938,10 @@ flow({
     { id: 'text', label: 'Prompt text', sub: '"The gate is"', kind: 'client', icon: 'doc', x: 0, y: 1, desc: 'Raw characters from the user.' },
     { id: 'tok', label: 'Tokenizer', sub: 'BPE', kind: 'service', icon: 'hash', x: 1, y: 1, desc: 'Splits text into sub-word tokens and maps each to an integer id.' },
     { id: 'emb', label: 'Embedding + position', sub: 'id → vector', kind: 'service', icon: 'layers', x: 1, y: 0, desc: 'Looks up a learned vector per id and adds position information so order is known.' },
-    { id: 'attn', label: 'Self-attention', sub: 'Q·Kᵀ/√d → softmax → ·V', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Each token builds a query; compares it with the keys of all earlier tokens; mixes their values by the resulting weights. Several heads do this in parallel.' },
-    { id: 'ffn', label: 'Feed-forward', sub: 'per token MLP', kind: 'ai', icon: 'cpu', x: 3, y: 1, desc: 'Transforms each token\'s vector independently. Attention + feed-forward (with residuals and normalisation) form one layer; layers are stacked.' },
-    { id: 'head', label: 'Output head', sub: 'softmax over vocab', kind: 'ai', icon: 'chart', x: 3, y: 0, desc: 'Projects the last token\'s vector to one score per vocabulary token, then softmax turns scores into probabilities.' },
-    { id: 'out', label: 'Next token', sub: 'sampled', kind: 'client', icon: 'spark', x: 4, y: 1, desc: 'Picked by greedy choice or sampling (temperature, top-p), appended, and the loop repeats.' }
+    { id: 'attn', label: 'Self-attention', sub: 'Q·Kᵀ/√d → softmax → ·V', kind: 'ai', icon: 'brain', x: 2, y: 0, desc: 'Each token builds a query; compares it with the keys of all earlier tokens; mixes their values by the resulting weights. Several heads do this in parallel.' },
+    { id: 'ffn', label: 'Feed-forward', sub: 'per token MLP', kind: 'ai', icon: 'cpu', x: 3, y: 0, desc: 'Transforms each token\'s vector independently. Attention + feed-forward (with residuals and normalisation) form one layer; layers are stacked.' },
+    { id: 'head', label: 'Output head', sub: 'softmax over vocab', kind: 'ai', icon: 'chart', x: 4, y: 0, desc: 'Projects the last token\'s vector to one score per vocabulary token, then softmax turns scores into probabilities.' },
+    { id: 'out', label: 'Next token', sub: 'sampled', kind: 'client', icon: 'spark', x: 4, y: 2, desc: 'Picked by greedy choice or sampling (temperature, top-p), appended, and the loop repeats.' }
   ],
   pseudo: `
 ids = tokenizer.encode("The gate is")          # [791, 18618, 374]
@@ -6059,13 +6059,13 @@ flow({
   },
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'user', label: 'Developer', sub: 'task', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks: "Add pagination to the chapter list."' },
-    { id: 'harness', label: 'Agent harness', sub: 'builds each prompt', kind: 'service', icon: 'split', x: 1, y: 1, desc: 'Assembles the context for every model call and decides what to keep, trim or summarise.' },
+    { id: 'user', label: 'Developer', sub: 'task', kind: 'client', icon: 'user', x: 1, y: 1, desc: 'Asks: "Add pagination to the chapter list."' },
+    { id: 'harness', label: 'Agent harness', sub: 'builds each prompt', kind: 'service', icon: 'split', x: 2, y: 0, desc: 'Assembles the context for every model call and decides what to keep, trim or summarise.' },
     { id: 'llm', label: 'LLM', sub: '200k window', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Sees only what the harness puts in front of it.' },
-    { id: 'tools', label: 'Tools', sub: 'grep, read, run tests', kind: 'service', icon: 'tool', x: 2, y: 0, desc: 'Load data on demand by reference (paths, queries) instead of pasting everything up front.' },
+    { id: 'tools', label: 'Tools', sub: 'grep, read, run tests', kind: 'service', icon: 'tool', x: 3, y: 0, desc: 'Load data on demand by reference (paths, queries) instead of pasting everything up front.' },
     { id: 'notes', label: 'Notes file', sub: 'NOTES.md', kind: 'storage', icon: 'pen', x: 3, y: 2, desc: 'Persistent memory outside the window: progress, decisions, open questions.' },
-    { id: 'sub', label: 'Sub-agent', sub: 'clean context', kind: 'ai', icon: 'robot', x: 3, y: 0, desc: 'Explores a side question with its own fresh window and returns a short summary.' },
-    { id: 'budget', label: 'Context budget', sub: 'token counter', kind: 'service', icon: 'gauge', x: 1, y: 2, desc: 'Tracks how full the window is and triggers compaction.' }
+    { id: 'sub', label: 'Sub-agent', sub: 'clean context', kind: 'ai', icon: 'robot', x: 4, y: 1, desc: 'Explores a side question with its own fresh window and returns a short summary.' },
+    { id: 'budget', label: 'Context budget', sub: 'token counter', kind: 'service', icon: 'gauge', x: 0, y: 0, desc: 'Tracks how full the window is and triggers compaction.' }
   ],
   pseudo: `
 ctx = [system_prompt, tool_defs, NOTES.md, user_task]
@@ -6181,13 +6181,13 @@ flow({
   },
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'user', label: 'Searcher', sub: 'query', kind: 'client', icon: 'search', x: 0, y: 1, desc: 'Types "why does my manga reader not scroll".' },
+    { id: 'user', label: 'Searcher', sub: 'query', kind: 'client', icon: 'search', x: 0, y: 2, desc: 'Types "why does my manga reader not scroll".' },
     { id: 'qu', label: 'Query understanding', sub: 'rewrite + embed', kind: 'service', icon: 'brain', x: 1, y: 1, desc: 'Spelling fix, synonyms, and a query embedding for vector search.' },
     { id: 'bm25', label: 'Keyword index', sub: 'BM25', kind: 'db', icon: 'search', x: 2, y: 0, desc: 'Inverted index; great at exact terms and rare words.' },
-    { id: 'ann', label: 'Vector index', sub: 'ANN (HNSW)', kind: 'db', icon: 'vector', x: 2, y: 2, desc: 'Finds semantically similar documents even without shared words.' },
+    { id: 'ann', label: 'Vector index', sub: 'ANN (HNSW)', kind: 'db', icon: 'vector', x: 2, y: 1, desc: 'Finds semantically similar documents even without shared words.' },
     { id: 'ce', label: 'Cross-encoder', sub: 'reranker, top 100', kind: 'ai', icon: 'filter', x: 3, y: 1, desc: 'Reads query and document together and outputs a relevance score. Much more accurate than the first stage, much slower.' },
-    { id: 'llm', label: 'LLM ranker', sub: 'listwise, top 20', kind: 'ai', icon: 'robot', x: 3, y: 0, desc: 'Reads several candidates at once and outputs an ordering (e.g. [3] > [1] > [7]).' },
-    { id: 'ans', label: 'Answer writer', sub: 'LLM + citations', kind: 'ai', icon: 'spark', x: 4, y: 1, desc: 'Writes a short answer from the top 5 and cites them.' }
+    { id: 'llm', label: 'LLM ranker', sub: 'listwise, top 20', kind: 'ai', icon: 'robot', x: 4, y: 1, desc: 'Reads several candidates at once and outputs an ordering (e.g. [3] > [1] > [7]).' },
+    { id: 'ans', label: 'Answer writer', sub: 'LLM + citations', kind: 'ai', icon: 'spark', x: 4, y: 2, desc: 'Writes a short answer from the top 5 and cites them.' }
   ],
   pseudo: `
 q = rewrite(query); qv = embed(q)
@@ -6431,17 +6431,17 @@ flow({
     { label: 'Hot set size', value: '≈ 2 GB', note: '500k products × ~4 KB JSON; fits in a 3-shard Redis Cluster with room to spare.' },
     { label: 'Hottest key', value: '≈ 6,000 / s', note: 'One product on the home page. That is why a small in-process L1 cache sits in front of Redis.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'web', label: 'Product page', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Server component that renders the product page and calls the API.' },
-    { id: 'api', label: 'Catalog API', sub: 'FastAPI pods', kind: 'service', x: 1, y: 0, desc: 'Implements cache-aside: L1 in memory, then Redis, then the database.' },
-    { id: 'l1', label: 'L1 cache', sub: 'in-process LRU', kind: 'cache', x: 1, y: 1, desc: 'A few thousand entries per pod with a 5 s TTL. Absorbs hot keys without a network hop.' },
-    { id: 'redis', label: 'Redis Cluster', sub: '3 shards × 2', kind: 'cache', x: 2, y: 0, desc: '16,384 hash slots split across 3 primaries, each with a replica. Keys are product JSON with a TTL.' },
-    { id: 'replica', label: 'Read replica', sub: 'PostgreSQL', kind: 'db', x: 3, y: 0, desc: 'Serves cache misses so the primary only handles writes.' },
+    { id: 'web', label: 'Product page', sub: 'Next.js', kind: 'client', icon: 'phone', x: 2, y: 0, desc: 'Server component that renders the product page and calls the API.' },
+    { id: 'api', label: 'Catalog API', sub: 'FastAPI pods', kind: 'service', x: 3, y: 1, desc: 'Implements cache-aside: L1 in memory, then Redis, then the database.' },
+    { id: 'l1', label: 'L1 cache', sub: 'in-process LRU', kind: 'cache', x: 4, y: 1, desc: 'A few thousand entries per pod with a 5 s TTL. Absorbs hot keys without a network hop.' },
+    { id: 'redis', label: 'Redis Cluster', sub: '3 shards × 2', kind: 'cache', x: 3, y: 2, desc: '16,384 hash slots split across 3 primaries, each with a replica. Keys are product JSON with a TTL.' },
+    { id: 'replica', label: 'Read replica', sub: 'PostgreSQL', kind: 'db', x: 4, y: 0, desc: 'Serves cache misses so the primary only handles writes.' },
     { id: 'admin', label: 'Admin console', sub: 'Next.js', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Where the merchandising team changes prices.' },
-    { id: 'primary', label: 'Primary DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Source of truth for products. Writes go here.' },
-    { id: 'cdc', label: 'Invalidator', sub: 'CDC consumer', kind: 'worker', x: 3, y: 2, desc: 'Reads the database change stream and deletes the matching cache keys, then tells every pod to drop its L1 copy.' },
-    { id: 'bus', label: 'Pub/Sub channel', sub: 'Redis', kind: 'queue', x: 3, y: 1, desc: 'Broadcasts "drop key X" to all API pods so their L1 caches stay in step.' }
+    { id: 'primary', label: 'Primary DB', sub: 'PostgreSQL', kind: 'db', x: 1, y: 2, desc: 'Source of truth for products. Writes go here.' },
+    { id: 'cdc', label: 'Invalidator', sub: 'CDC consumer', kind: 'worker', x: 2, y: 2, desc: 'Reads the database change stream and deletes the matching cache keys, then tells every pod to drop its L1 copy.' },
+    { id: 'bus', label: 'Pub/Sub channel', sub: 'Redis', kind: 'queue', x: 2, y: 1, desc: 'Broadcasts "drop key X" to all API pods so their L1 caches stay in step.' }
   ],
   steps: [
     {
@@ -6722,13 +6722,13 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'browser', label: 'Browser', sub: 'Brussels', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'A visitor opening /shoes/trail and the images on it.' },
-    { id: 'dns', label: 'DNS', sub: 'anycast', kind: 'edge', icon: 'dns', x: 0, y: 1, desc: 'Answers the CDN hostname with an anycast IP that every edge location announces.' },
-    { id: 'edge', label: 'Edge location', sub: 'BRU PoP', kind: 'edge', icon: 'cdn', x: 1, y: 0, desc: 'Terminates TLS, looks up the cache key, serves hits from memory or SSD.' },
+    { id: 'dns', label: 'DNS', sub: 'anycast', kind: 'edge', icon: 'dns', x: 1, y: 0, desc: 'Answers the CDN hostname with an anycast IP that every edge location announces.' },
+    { id: 'edge', label: 'Edge location', sub: 'BRU PoP', kind: 'edge', icon: 'cdn', x: 1, y: 1, desc: 'Terminates TLS, looks up the cache key, serves hits from memory or SSD.' },
     { id: 'edge2', label: 'Edge location', sub: 'AMS PoP', kind: 'edge', icon: 'cdn', x: 1, y: 2, desc: 'Another edge location. Without a shield, it would fetch the same object from the origin again.' },
-    { id: 'shield', label: 'Origin shield', sub: 'FRA tier', kind: 'cache', icon: 'shield', x: 2, y: 1, desc: 'One regional cache that all edges ask before the origin.' },
-    { id: 'origin', label: 'Next.js origin', sub: 'Node servers', kind: 'service', x: 3, y: 0, desc: 'Renders pages and sets Cache-Control and Surrogate-Key headers.' },
+    { id: 'shield', label: 'Origin shield', sub: 'FRA tier', kind: 'cache', icon: 'shield', x: 2, y: 2, desc: 'One regional cache that all edges ask before the origin.' },
+    { id: 'origin', label: 'Next.js origin', sub: 'Node servers', kind: 'service', x: 2, y: 1, desc: 'Renders pages and sets Cache-Control and Surrogate-Key headers.' },
     { id: 'bucket', label: 'Asset bucket', sub: 'S3', kind: 'storage', x: 3, y: 2, desc: 'Build output (/_next/static) and product images, immutable files with a hash in their name.' },
-    { id: 'ci', label: 'Deploy / CMS', sub: 'CI job', kind: 'worker', x: 2, y: 2, desc: 'After a deploy or a content edit, calls the CDN purge API by tag.' }
+    { id: 'ci', label: 'Deploy / CMS', sub: 'CI job', kind: 'worker', x: 0, y: 1, desc: 'After a deploy or a content edit, calls the CDN purge API by tag.' }
   ],
   steps: [
     {
@@ -6935,13 +6935,13 @@ flow({
   nodes: [
     { id: 'client', label: 'Client', sub: 'Next.js app', kind: 'client', x: 0, y: 0, desc: 'Browser or server component calling api.shop.example.' },
     { id: 'l4', label: 'Network LB', sub: 'L4, per AZ', kind: 'edge', icon: 'lb', x: 1, y: 0, desc: 'Forwards TCP connections to the proxy fleet by flow hash. Very fast, knows nothing about HTTP.' },
-    { id: 'envoy', label: 'L7 proxy', sub: 'Envoy fleet', kind: 'edge', icon: 'lb', x: 2, y: 0, desc: 'Terminates TLS, reads HTTP, routes by path and picks a backend per request.' },
-    { id: 'cp', label: 'Control plane', sub: 'xDS server', kind: 'service', icon: 'cpu', x: 2, y: 1, desc: 'Watches the registry and pushes endpoint lists to every Envoy over gRPC.' },
-    { id: 'registry', label: 'Service registry', sub: 'Consul / k8s', kind: 'db', icon: 'dns', x: 1, y: 1, desc: 'Which instances of which service exist, where, and whether they are healthy.' },
-    { id: 'a', label: 'orders-api #a', sub: 'FastAPI, AZ-1', kind: 'service', icon: 'server', x: 3, y: 0, desc: 'One instance of the orders service.' },
+    { id: 'envoy', label: 'L7 proxy', sub: 'Envoy fleet', kind: 'edge', icon: 'lb', x: 2, y: 1, desc: 'Terminates TLS, reads HTTP, routes by path and picks a backend per request.' },
+    { id: 'cp', label: 'Control plane', sub: 'xDS server', kind: 'service', icon: 'cpu', x: 1, y: 1, desc: 'Watches the registry and pushes endpoint lists to every Envoy over gRPC.' },
+    { id: 'registry', label: 'Service registry', sub: 'Consul / k8s', kind: 'db', icon: 'dns', x: 0, y: 1, desc: 'Which instances of which service exist, where, and whether they are healthy.' },
+    { id: 'a', label: 'orders-api #a', sub: 'FastAPI, AZ-1', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'One instance of the orders service.' },
     { id: 'b', label: 'orders-api #b', sub: 'FastAPI, AZ-2', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Another instance; this one is about to start failing.' },
-    { id: 'c', label: 'orders-api #c', sub: 'new, AZ-3', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'A freshly started instance during a scale-up or deploy.' },
-    { id: 'orch', label: 'Orchestrator', sub: 'Kubernetes', kind: 'worker', icon: 'cpu', x: 1, y: 2, desc: 'Starts and stops instances for deploys and autoscaling, and runs their probes.' }
+    { id: 'c', label: 'orders-api #c', sub: 'new, AZ-3', kind: 'service', icon: 'server', x: 1, y: 2, desc: 'A freshly started instance during a scale-up or deploy.' },
+    { id: 'orch', label: 'Orchestrator', sub: 'Kubernetes', kind: 'worker', icon: 'cpu', x: 2, y: 2, desc: 'Starts and stops instances for deploys and autoscaling, and runs their probes.' }
   ],
   steps: [
     {
@@ -7158,9 +7158,9 @@ flow({
   nodes: [
     { id: 'app', label: 'Mobile app', sub: 'React Native', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Opens the home screen.' },
     { id: 'gw', label: 'API gateway', sub: 'Kong / Envoy', kind: 'edge', icon: 'shield', x: 1, y: 0, desc: 'TLS, authentication, rate limits, routing, request ids, access logs.' },
-    { id: 'idp', label: 'Identity provider', sub: 'JWKS endpoint', kind: 'external', icon: 'key', x: 1, y: 2, desc: 'Publishes the public keys that sign access tokens.' },
-    { id: 'rl', label: 'Rate limit store', sub: 'Redis', kind: 'cache', x: 0, y: 2, desc: 'Token buckets per user and per API key.' },
-    { id: 'bff', label: 'Mobile BFF', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Backend for the mobile app: one endpoint per screen, fans out to services.' },
+    { id: 'idp', label: 'Identity provider', sub: 'JWKS endpoint', kind: 'external', icon: 'key', x: 2, y: 0, desc: 'Publishes the public keys that sign access tokens.' },
+    { id: 'rl', label: 'Rate limit store', sub: 'Redis', kind: 'cache', x: 1, y: 1, desc: 'Token buckets per user and per API key.' },
+    { id: 'bff', label: 'Mobile BFF', sub: 'FastAPI', kind: 'service', x: 2, y: 1, desc: 'Backend for the mobile app: one endpoint per screen, fans out to services.' },
     { id: 'users', label: 'Users service', sub: 'FastAPI', kind: 'service', icon: 'user', x: 3, y: 0, desc: 'Profile and settings.' },
     { id: 'orders', label: 'Orders service', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 3, y: 1, desc: 'Order history.' },
     { id: 'recs', label: 'Recs service', sub: 'ML, recommendations', kind: 'service', icon: 'cpu', x: 3, y: 2, desc: 'Personalised products; slow sometimes, and not critical.' },
@@ -7665,15 +7665,15 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'fan', label: 'Fan browser', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'A fan who opened the event page a minute before the sale.' },
-    { id: 'wr', label: 'Waiting room', sub: 'edge worker', kind: 'edge', icon: 'ticket', x: 1, y: 0, desc: 'Gives everyone a queue position and admits a fixed number per minute with a signed pass.' },
-    { id: 'qstore', label: 'Queue store', sub: 'Redis', kind: 'cache', x: 1, y: 1, desc: 'Sorted set of queue positions and the admission counter.' },
-    { id: 'api', label: 'Booking API', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Seat map, holds and orders. Only reachable with a valid admission pass.' },
-    { id: 'holds', label: 'Seat holds', sub: 'Redis', kind: 'cache', icon: 'lock', x: 2, y: 1, desc: 'One key per seat with an expiry: the fast, contended part.' },
-    { id: 'db', label: 'Bookings DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Source of truth for sold seats, with a unique constraint per event seat.' },
-    { id: 'pay', label: 'Payments', sub: 'Stripe', kind: 'external', icon: 'card', x: 3, y: 0, desc: 'Card payment for the order.' },
-    { id: 'sweeper', label: 'Expiry sweeper', sub: 'worker', kind: 'worker', icon: 'clock', x: 2, y: 2, desc: 'Cancels orders whose hold ran out and publishes freed seats.' },
-    { id: 'live', label: 'Seat updates', sub: 'SSE fan-out', kind: 'service', icon: 'pulse', x: 0, y: 2, desc: 'Pushes seat changes to fans looking at the map.' }
+    { id: 'fan', label: 'Fan browser', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'A fan who opened the event page a minute before the sale.' },
+    { id: 'wr', label: 'Waiting room', sub: 'edge worker', kind: 'edge', icon: 'ticket', x: 1, y: 2, desc: 'Gives everyone a queue position and admits a fixed number per minute with a signed pass.' },
+    { id: 'qstore', label: 'Queue store', sub: 'Redis', kind: 'cache', x: 2, y: 2, desc: 'Sorted set of queue positions and the admission counter.' },
+    { id: 'api', label: 'Booking API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Seat map, holds and orders. Only reachable with a valid admission pass.' },
+    { id: 'holds', label: 'Seat holds', sub: 'Redis', kind: 'cache', icon: 'lock', x: 2, y: 0, desc: 'One key per seat with an expiry: the fast, contended part.' },
+    { id: 'db', label: 'Bookings DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 1, desc: 'Source of truth for sold seats, with a unique constraint per event seat.' },
+    { id: 'pay', label: 'Payments', sub: 'Stripe', kind: 'external', icon: 'card', x: 1, y: 1, desc: 'Card payment for the order.' },
+    { id: 'sweeper', label: 'Expiry sweeper', sub: 'worker', kind: 'worker', icon: 'clock', x: 3, y: 1, desc: 'Cancels orders whose hold ran out and publishes freed seats.' },
+    { id: 'live', label: 'Seat updates', sub: 'SSE fan-out', kind: 'service', icon: 'pulse', x: 0, y: 0, desc: 'Pushes seat changes to fans looking at the map.' }
   ],
   steps: [
     {
@@ -7922,13 +7922,13 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'ana', label: 'Ana\'s editor', sub: 'Next.js + Yjs', kind: 'client', icon: 'pen', x: 0, y: 0, desc: 'Rich-text editor (TipTap/ProseMirror) bound to a Yjs document.' },
+    { id: 'ana', label: 'Ana\'s editor', sub: 'Next.js + Yjs', kind: 'client', icon: 'pen', x: 0, y: 1, desc: 'Rich-text editor (TipTap/ProseMirror) bound to a Yjs document.' },
     { id: 'ben', label: 'Ben\'s editor', sub: 'on a train', kind: 'client', icon: 'pen', x: 0, y: 2, desc: 'Same document; keeps editing while offline, stored in IndexedDB.' },
     { id: 'gw', label: 'Sync gateway', sub: 'WebSocket', kind: 'edge', icon: 'plug', x: 1, y: 1, desc: 'Authenticates and routes each document to the server node that owns its room.' },
     { id: 'room', label: 'Doc room', sub: 'FastAPI node', kind: 'service', x: 2, y: 1, desc: 'Holds the live Yjs document in memory, merges and rebroadcasts updates.' },
     { id: 'redis', label: 'Room directory', sub: 'Redis', kind: 'cache', x: 2, y: 0, desc: 'Which node owns which document room, with a lease.' },
     { id: 'log', label: 'Update log', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Every update appended durably before it is acknowledged.' },
-    { id: 'snap', label: 'Snapshots', sub: 'S3', kind: 'storage', x: 3, y: 2, desc: 'Compacted document state every 500 updates; version history points here.' },
+    { id: 'snap', label: 'Snapshots', sub: 'S3', kind: 'storage', x: 1, y: 2, desc: 'Compacted document state every 500 updates; version history points here.' },
     { id: 'compactor', label: 'Compactor', sub: 'worker', kind: 'worker', x: 2, y: 2, desc: 'Merges the update log into a snapshot and trims old updates.' }
   ],
   steps: [
@@ -8161,13 +8161,13 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'pod', label: 'Orders API pod', sub: 'FastAPI', kind: 'service', icon: 'server', x: 0, y: 1, desc: 'Needs ids for new orders. Starts with no worker number.' },
+    { id: 'pod', label: 'Orders API pod', sub: 'FastAPI', kind: 'service', icon: 'server', x: 0, y: 0, desc: 'Needs ids for new orders. Starts with no worker number.' },
     { id: 'coord', label: 'Coordinator', sub: 'etcd / Redis', kind: 'db', icon: 'lock', x: 1, y: 0, desc: 'Hands out worker numbers 0–1023 as leases.' },
     { id: 'gen', label: 'ID generator', sub: 'in-process', kind: 'worker', icon: 'hash', x: 1, y: 1, desc: 'A tiny library in the pod: time, worker id and sequence packed into 64 bits.' },
-    { id: 'clock', label: 'System clock', sub: 'NTP-synced', kind: 'external', icon: 'clock', x: 1, y: 2, desc: 'Milliseconds since the epoch. Usually right, occasionally adjusted.' },
-    { id: 'db', label: 'Orders table', sub: 'PostgreSQL', kind: 'db', x: 2, y: 1, desc: 'BIGINT primary key; ids arrive in nearly increasing order.' },
-    { id: 'client', label: 'Next.js app', sub: 'browser', kind: 'client', x: 3, y: 1, desc: 'Displays the order and its id.' },
-    { id: 'ops', label: 'Support tool', sub: 'id decoder', kind: 'client', icon: 'user', x: 3, y: 0, desc: 'Decodes an id into time and worker for debugging.' }
+    { id: 'clock', label: 'System clock', sub: 'NTP-synced', kind: 'external', icon: 'clock', x: 3, y: 1, desc: 'Milliseconds since the epoch. Usually right, occasionally adjusted.' },
+    { id: 'db', label: 'Orders table', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'BIGINT primary key; ids arrive in nearly increasing order.' },
+    { id: 'client', label: 'Next.js app', sub: 'browser', kind: 'client', x: 1, y: 2, desc: 'Displays the order and its id.' },
+    { id: 'ops', label: 'Support tool', sub: 'id decoder', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Decodes an id into time and worker for debugging.' }
   ],
   steps: [
     {
@@ -8659,14 +8659,14 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'game', label: 'Game client', sub: 'match ends', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Shows the result screen and the new rank.' },
+    { id: 'game', label: 'Game client', sub: 'match ends', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Shows the result screen and the new rank.' },
     { id: 'match', label: 'Match server', sub: 'authoritative', kind: 'service', icon: 'server', x: 0, y: 2, desc: 'Ran the match and knows the real result; signs it.' },
     { id: 'api', label: 'Leaderboard API', sub: 'FastAPI', kind: 'service', icon: 'trophy', x: 1, y: 1, desc: 'Validates results, updates boards, answers rank queries.' },
     { id: 'db', label: 'Scores DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Every accepted match result; the source of truth.' },
-    { id: 'redis', label: 'Boards', sub: 'Redis sorted sets', kind: 'cache', x: 2, y: 0, desc: 'One sorted set per board: member = player id, score = points.' },
-    { id: 'web', label: 'Leaderboard page', sub: 'Next.js', kind: 'client', icon: 'chart', x: 3, y: 0, desc: 'Public top-100 page, revalidated every few seconds.' },
-    { id: 'cron', label: 'Season job', sub: 'weekly', kind: 'worker', icon: 'clock', x: 3, y: 2, desc: 'Closes the weekly board, archives it and hands out rewards.' },
-    { id: 'archive', label: 'Season archive', sub: 'S3 + DB', kind: 'storage', x: 3, y: 1, desc: 'Final standings of past seasons.' }
+    { id: 'redis', label: 'Boards', sub: 'Redis sorted sets', kind: 'cache', x: 2, y: 1, desc: 'One sorted set per board: member = player id, score = points.' },
+    { id: 'web', label: 'Leaderboard page', sub: 'Next.js', kind: 'client', icon: 'chart', x: 0, y: 0, desc: 'Public top-100 page, revalidated every few seconds.' },
+    { id: 'cron', label: 'Season job', sub: 'weekly', kind: 'worker', icon: 'clock', x: 2, y: 0, desc: 'Closes the weekly board, archives it and hands out rewards.' },
+    { id: 'archive', label: 'Season archive', sub: 'S3 + DB', kind: 'storage', x: 3, y: 0, desc: 'Final standings of past seasons.' }
   ],
   steps: [
     {
@@ -8904,15 +8904,15 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Auth API', sub: 'FastAPI', kind: 'service', icon: 'key', x: 0, y: 0, desc: 'Creates the reset token and asks for the email to be sent.' },
-    { id: 'q', label: 'Email queue', sub: 'priority lanes', kind: 'queue', x: 1, y: 0, desc: 'Separate lanes for transactional and bulk mail.' },
-    { id: 'render', label: 'Email worker', sub: 'templates + checks', kind: 'worker', icon: 'mail', x: 1, y: 1, desc: 'Checks suppression, renders the template, builds the MIME message.' },
-    { id: 'supp', label: 'Suppression list', sub: 'PostgreSQL', kind: 'db', icon: 'shield', x: 0, y: 2, desc: 'Addresses that must not receive mail.' },
-    { id: 'mta', label: 'Sending MTA', sub: 'Postfix / SES', kind: 'service', icon: 'server', x: 2, y: 0, desc: 'Signs with DKIM, queues per destination domain and talks SMTP.' },
-    { id: 'dns', label: 'DNS', sub: 'MX, SPF, DKIM', kind: 'external', icon: 'dns', x: 2, y: 2, desc: 'Where receivers look up your SPF, DKIM key and DMARC policy, and where you look up their MX.' },
-    { id: 'gmail', label: 'Receiving server', sub: 'gmail-smtp-in', kind: 'external', icon: 'mail', x: 3, y: 0, desc: 'Gmail\'s inbound mail servers.' },
-    { id: 'events', label: 'Feedback handler', sub: 'webhooks', kind: 'worker', icon: 'bell', x: 3, y: 2, desc: 'Processes delivery, bounce and complaint events.' },
-    { id: 'log', label: 'Message log', sub: 'PostgreSQL', kind: 'db', x: 1, y: 2, desc: 'Status history of every message.' }
+    { id: 'app', label: 'Auth API', sub: 'FastAPI', kind: 'service', icon: 'key', x: 0, y: 2, desc: 'Creates the reset token and asks for the email to be sent.' },
+    { id: 'q', label: 'Email queue', sub: 'priority lanes', kind: 'queue', x: 1, y: 2, desc: 'Separate lanes for transactional and bulk mail.' },
+    { id: 'render', label: 'Email worker', sub: 'templates + checks', kind: 'worker', icon: 'mail', x: 2, y: 2, desc: 'Checks suppression, renders the template, builds the MIME message.' },
+    { id: 'supp', label: 'Suppression list', sub: 'PostgreSQL', kind: 'db', icon: 'shield', x: 3, y: 2, desc: 'Addresses that must not receive mail.' },
+    { id: 'mta', label: 'Sending MTA', sub: 'Postfix / SES', kind: 'service', icon: 'server', x: 1, y: 1, desc: 'Signs with DKIM, queues per destination domain and talks SMTP.' },
+    { id: 'dns', label: 'DNS', sub: 'MX, SPF, DKIM', kind: 'external', icon: 'dns', x: 2, y: 0, desc: 'Where receivers look up your SPF, DKIM key and DMARC policy, and where you look up their MX.' },
+    { id: 'gmail', label: 'Receiving server', sub: 'gmail-smtp-in', kind: 'external', icon: 'mail', x: 1, y: 0, desc: 'Gmail\'s inbound mail servers.' },
+    { id: 'events', label: 'Feedback handler', sub: 'webhooks', kind: 'worker', icon: 'bell', x: 2, y: 1, desc: 'Processes delivery, bounce and complaint events.' },
+    { id: 'log', label: 'Message log', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Status history of every message.' }
   ],
   steps: [
     {
@@ -9166,15 +9166,15 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'pm', label: 'Product manager', sub: 'flag dashboard', kind: 'client', icon: 'user', x: 0, y: 0, desc: 'Edits targeting rules and rollout percentages.' },
-    { id: 'flags', label: 'Flag service', sub: 'FastAPI', kind: 'service', icon: 'flag', x: 1, y: 0, desc: 'Stores rules, versions them, streams changes to SDKs.' },
-    { id: 'fdb', label: 'Flag store', sub: 'PostgreSQL', kind: 'db', x: 1, y: 1, desc: 'Flags, rules, environments and the audit log.' },
-    { id: 'sdk', label: 'Server SDK', sub: 'in each pod', kind: 'worker', icon: 'cpu', x: 2, y: 0, desc: 'Keeps rules in memory, evaluates locally, reports exposures.' },
-    { id: 'next', label: 'Next.js server', sub: 'middleware', kind: 'service', x: 2, y: 1, desc: 'Evaluates flags on the server and passes the result to the page.' },
-    { id: 'user', label: 'Shopper', sub: 'browser', kind: 'client', icon: 'phone', x: 3, y: 1, desc: 'Sees the old or new checkout.' },
-    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 3, y: 0, desc: 'Uses the same flag to switch backend behaviour.' },
-    { id: 'analytics', label: 'Exposure events', sub: 'Kafka → warehouse', kind: 'queue', icon: 'chart', x: 2, y: 2, desc: 'Who saw which variant, joined later with conversions and errors.' },
-    { id: 'mon', label: 'Guardrail monitor', sub: 'metrics', kind: 'worker', icon: 'pulse', x: 3, y: 2, desc: 'Watches error rate per variant and can trip the kill switch.' }
+    { id: 'pm', label: 'Product manager', sub: 'flag dashboard', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Edits targeting rules and rollout percentages.' },
+    { id: 'flags', label: 'Flag service', sub: 'FastAPI', kind: 'service', icon: 'flag', x: 1, y: 2, desc: 'Stores rules, versions them, streams changes to SDKs.' },
+    { id: 'fdb', label: 'Flag store', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Flags, rules, environments and the audit log.' },
+    { id: 'sdk', label: 'Server SDK', sub: 'in each pod', kind: 'worker', icon: 'cpu', x: 2, y: 1, desc: 'Keeps rules in memory, evaluates locally, reports exposures.' },
+    { id: 'next', label: 'Next.js server', sub: 'middleware', kind: 'service', x: 1, y: 1, desc: 'Evaluates flags on the server and passes the result to the page.' },
+    { id: 'user', label: 'Shopper', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Sees the old or new checkout.' },
+    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 1, y: 0, desc: 'Uses the same flag to switch backend behaviour.' },
+    { id: 'analytics', label: 'Exposure events', sub: 'Kafka → warehouse', kind: 'queue', icon: 'chart', x: 3, y: 1, desc: 'Who saw which variant, joined later with conversions and errors.' },
+    { id: 'mon', label: 'Guardrail monitor', sub: 'metrics', kind: 'worker', icon: 'pulse', x: 0, y: 2, desc: 'Watches error rate per variant and can trip the kill switch.' }
   ],
   steps: [
     {
@@ -9630,16 +9630,18 @@ flow({
     { label: 'Write share', value: '≈ 5%', note: 'Of all requests. Reads dominate, which is why local read replicas pay off.' }
   ],
   grid: { cols: 4, rows: 3 },
+  // placed by hand: Brussels user and global DNS on top, US region in the middle row, EU region below; no wires cross
+  layoutLocked: true,
   nodes: [
     { id: 'eu_user', label: 'User in Brussels', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Routed to Frankfurt.' },
-    { id: 'us_user', label: 'User in Boston', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Routed to Virginia.' },
-    { id: 'dns', label: 'Global DNS', sub: 'latency routing', kind: 'edge', icon: 'globe', x: 0, y: 1, desc: 'Answers with the nearest healthy region; health checks remove a failed region.' },
-    { id: 'eu_app', label: 'EU app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 0, desc: 'Full application stack in Frankfurt.' },
-    { id: 'us_app', label: 'US app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 2, desc: 'Full application stack in Virginia; sends writes to the primary.' },
-    { id: 'eu_db', label: 'EU primary', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Accepts all writes. Has a synchronous standby in another Frankfurt zone.' },
-    { id: 'us_db', label: 'US replica', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Streams WAL asynchronously from Frankfurt; serves US reads; can be promoted.' },
+    { id: 'us_user', label: 'User in Boston', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Routed to Virginia.' },
+    { id: 'dns', label: 'Global DNS', sub: 'latency routing', kind: 'edge', icon: 'globe', x: 3, y: 0, desc: 'Answers with the nearest healthy region; health checks remove a failed region.' },
+    { id: 'eu_app', label: 'EU app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 2, desc: 'Full application stack in Frankfurt.' },
+    { id: 'us_app', label: 'US app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 1, desc: 'Full application stack in Virginia; sends writes to the primary.' },
+    { id: 'eu_db', label: 'EU primary', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Accepts all writes. Has a synchronous standby in another Frankfurt zone.' },
+    { id: 'us_db', label: 'US replica', sub: 'PostgreSQL', kind: 'db', x: 2, y: 1, desc: 'Streams WAL asynchronously from Frankfurt; serves US reads; can be promoted.' },
     { id: 'ctl', label: 'Failover controller', sub: 'runbook automation', kind: 'worker', icon: 'shield', x: 3, y: 1, desc: 'Detects a regional outage, fences the old primary, promotes the replica and flips routing.' },
-    { id: 's3', label: 'Object storage', sub: 'S3, replicated', kind: 'storage', x: 3, y: 0, desc: 'Images and files, replicated to the other region in the background.' }
+    { id: 's3', label: 'Object storage', sub: 'S3, replicated', kind: 'storage', x: 0, y: 2, desc: 'Images and files, replicated to the other region in the background.' }
   ],
   steps: [
     {
@@ -9847,18 +9849,18 @@ flow({
     { label: 'Hosts in flight', value: '≈ 1 million', note: 'Politeness allows ~1 request per host every few seconds, so parallelism must come from many hosts.' },
     { label: 'Duplicates', value: '≈ 25–30%', note: 'Mirrors, tracking parameters, print versions. Detecting them saves index space.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
     { id: 'frontier', label: 'URL frontier', sub: 'priority + host queues', kind: 'queue', icon: 'queue', x: 0, y: 1, desc: 'Every URL to fetch, ordered by priority and grouped by host for politeness.' },
-    { id: 'robots', label: 'robots.txt cache', sub: 'Redis', kind: 'cache', icon: 'shield', x: 0, y: 0, desc: 'Parsed robots rules per host, refreshed daily.' },
+    { id: 'robots', label: 'robots.txt cache', sub: 'Redis', kind: 'cache', icon: 'shield', x: 1, y: 0, desc: 'Parsed robots rules per host, refreshed daily.' },
     { id: 'fetch', label: 'Fetcher', sub: 'async workers', kind: 'worker', icon: 'download', x: 1, y: 1, desc: 'Thousands of concurrent HTTP fetches per machine with httpx/asyncio.' },
-    { id: 'dns', label: 'DNS resolver', sub: 'local cache', kind: 'external', icon: 'dns', x: 1, y: 0, desc: 'Caching resolver; DNS would otherwise be a bottleneck.' },
+    { id: 'dns', label: 'DNS resolver', sub: 'local cache', kind: 'external', icon: 'dns', x: 2, y: 1, desc: 'Caching resolver; DNS would otherwise be a bottleneck.' },
     { id: 'site', label: 'Website', sub: 'example-blog.be', kind: 'external', icon: 'globe', x: 2, y: 0, desc: 'Somebody else\'s server, to be treated gently.' },
-    { id: 'parse', label: 'Parser', sub: 'extract + dedup', kind: 'worker', icon: 'cpu', x: 2, y: 1, desc: 'Extracts text, links and metadata; computes fingerprints.' },
+    { id: 'parse', label: 'Parser', sub: 'extract + dedup', kind: 'worker', icon: 'cpu', x: 1, y: 2, desc: 'Extracts text, links and metadata; computes fingerprints.' },
     { id: 'store', label: 'Page store', sub: 'S3 (WARC)', kind: 'storage', x: 2, y: 2, desc: 'Raw fetched pages in WARC files, for reprocessing.' },
-    { id: 'seen', label: 'Seen URLs', sub: 'Bloom + KV', kind: 'db', icon: 'hash', x: 1, y: 2, desc: 'Which URLs are already known, and fingerprints of content.' },
-    { id: 'indexer', label: 'Indexer', sub: 'segment builder', kind: 'worker', icon: 'search', x: 3, y: 1, desc: 'Builds inverted index segments from parsed documents.' },
-    { id: 'search', label: 'Search servers', sub: 'load segments', kind: 'service', icon: 'search', x: 3, y: 2, desc: 'Serve queries from the index (the full-text search flow).' }
+    { id: 'seen', label: 'Seen URLs', sub: 'Bloom + KV', kind: 'db', icon: 'hash', x: 1, y: 3, desc: 'Which URLs are already known, and fingerprints of content.' },
+    { id: 'indexer', label: 'Indexer', sub: 'segment builder', kind: 'worker', icon: 'search', x: 2, y: 3, desc: 'Builds inverted index segments from parsed documents.' },
+    { id: 'search', label: 'Search servers', sub: 'load segments', kind: 'service', icon: 'search', x: 3, y: 3, desc: 'Serve queries from the index (the full-text search flow).' }
   ],
   steps: [
     {
@@ -10084,11 +10086,11 @@ flow({
     { id: 'collector', label: 'Collector', sub: 'FastAPI', kind: 'edge', icon: 'download', x: 1, y: 0, desc: 'Validates, enriches and writes events to Kafka; nothing else.' },
     { id: 'kafka', label: 'events.raw', sub: 'Kafka, 96 partitions', kind: 'queue', x: 2, y: 0, desc: 'Durable buffer of every event, kept 7 days.' },
     { id: 'flink', label: 'Stream job', sub: 'Flink', kind: 'worker', icon: 'pulse', x: 2, y: 1, desc: 'Keyed by product, counts per event-time minute with watermarks.' },
-    { id: 'state', label: 'Checkpoints', sub: 'RocksDB + S3', kind: 'storage', x: 3, y: 2, desc: 'Window state and Kafka offsets, snapshotted every 10 s.' },
-    { id: 'ch', label: 'Column store', sub: 'ClickHouse', kind: 'db', icon: 'chart', x: 3, y: 1, desc: 'Per-minute aggregates for the dashboard, and raw events for analysts.' },
-    { id: 'dash', label: 'Live dashboard', sub: 'Next.js', kind: 'client', icon: 'chart', x: 3, y: 0, desc: 'Charts refreshed every 5 seconds.' },
-    { id: 'phone', label: 'Phone on a train', sub: 'mobile app', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Buffers events while offline and sends them later.' },
-    { id: 'lake', label: 'Raw archive', sub: 'S3 Parquet', kind: 'storage', x: 1, y: 2, desc: 'Every event, partitioned by date, for reprocessing and long-term analysis.' }
+    { id: 'state', label: 'Checkpoints', sub: 'RocksDB + S3', kind: 'storage', x: 3, y: 1, desc: 'Window state and Kafka offsets, snapshotted every 10 s.' },
+    { id: 'ch', label: 'Column store', sub: 'ClickHouse', kind: 'db', icon: 'chart', x: 3, y: 2, desc: 'Per-minute aggregates for the dashboard, and raw events for analysts.' },
+    { id: 'dash', label: 'Live dashboard', sub: 'Next.js', kind: 'client', icon: 'chart', x: 2, y: 2, desc: 'Charts refreshed every 5 seconds.' },
+    { id: 'phone', label: 'Phone on a train', sub: 'mobile app', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Buffers events while offline and sends them later.' },
+    { id: 'lake', label: 'Raw archive', sub: 'S3 Parquet', kind: 'storage', x: 3, y: 0, desc: 'Every event, partitioned by date, for reprocessing and long-term analysis.' }
   ],
   steps: [
     {
@@ -10301,12 +10303,12 @@ flow({
   nodes: [
     { id: 'api', label: 'Cart API', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 0, y: 1, desc: 'Reads and writes carts through the store\'s client.' },
     { id: 'coord', label: 'Entry node', sub: 'node A', kind: 'service', icon: 'ring', x: 1, y: 1, desc: 'Any node can receive a request. A write for a key it does not own is forwarded to the key\'s first owner, which coordinates it (Dynamo §4.5). Reads can be coordinated by any node.' },
-    { id: 'b', label: 'Node B', sub: 'replica 1, coordinator', kind: 'db', icon: 'server', x: 2, y: 0, desc: 'First owner of the key on the ring (zone a). It coordinates writes to this key: it increments the vector clock, stores the version and sends it to the other owners.' },
-    { id: 'c', label: 'Node C', sub: 'replica 2, zone b', kind: 'db', icon: 'server', x: 3, y: 0, desc: 'Second owner.' },
-    { id: 'd', label: 'Node D', sub: 'replica 3, zone c', kind: 'db', icon: 'server', x: 3, y: 1, desc: 'Third owner; about to be unreachable.' },
-    { id: 'e', label: 'Node E', sub: 'next on ring', kind: 'db', icon: 'server', x: 2, y: 2, desc: 'Next healthy node after D; holds a hint while D is down.' },
-    { id: 'gossip', label: 'Membership', sub: 'gossip', kind: 'worker', icon: 'pulse', x: 1, y: 0, desc: 'Every node shares who is alive and who owns which ranges.' },
-    { id: 'ae', label: 'Anti-entropy', sub: 'Merkle trees', kind: 'worker', icon: 'hash', x: 3, y: 2, desc: 'Background comparison of replicas to fix any remaining differences.' }
+    { id: 'b', label: 'Node B', sub: 'replica 1, coordinator', kind: 'db', icon: 'server', x: 2, y: 1, desc: 'First owner of the key on the ring (zone a). It coordinates writes to this key: it increments the vector clock, stores the version and sends it to the other owners.' },
+    { id: 'c', label: 'Node C', sub: 'replica 2, zone b', kind: 'db', icon: 'server', x: 1, y: 0, desc: 'Second owner.' },
+    { id: 'd', label: 'Node D', sub: 'replica 3, zone c', kind: 'db', icon: 'server', x: 3, y: 0, desc: 'Third owner; about to be unreachable.' },
+    { id: 'e', label: 'Node E', sub: 'next on ring', kind: 'db', icon: 'server', x: 3, y: 2, desc: 'Next healthy node after D; holds a hint while D is down.' },
+    { id: 'gossip', label: 'Membership', sub: 'gossip', kind: 'worker', icon: 'pulse', x: 2, y: 2, desc: 'Every node shares who is alive and who owns which ranges.' },
+    { id: 'ae', label: 'Anti-entropy', sub: 'Merkle trees', kind: 'worker', icon: 'hash', x: 2, y: 0, desc: 'Background comparison of replicas to fix any remaining differences.' }
   ],
   steps: [
     {
@@ -10707,12 +10709,12 @@ flow({
   grid: { cols: 5, rows: 3 },
   nodes: [
     { id: 'browser', label: 'Browser', sub: 'renderer + network', kind: 'client', icon: 'browser', x: 0, y: 1, desc: 'Parses the URL, resolves the name, opens a secure connection, sends the request, and turns the response into pixels.' },
-    { id: 'dns', label: 'DNS', sub: 'resolver', kind: 'edge', icon: 'globe', x: 0, y: 0, desc: 'Turns madgate.app into the IP of the nearest CDN edge (see the DNS flow).' },
+    { id: 'dns', label: 'DNS', sub: 'resolver', kind: 'edge', icon: 'globe', x: 1, y: 0, desc: 'Turns madgate.app into the IP of the nearest CDN edge (see the DNS flow).' },
     { id: 'cdn', label: 'CDN edge', sub: 'Brussels PoP', kind: 'edge', icon: 'cloud', x: 1, y: 1, desc: 'A cache close to the user. Terminates TLS and answers cached responses without contacting the origin.' },
-    { id: 'proxy', label: 'Reverse proxy', sub: 'nginx / load balancer', kind: 'edge', icon: 'split', x: 2, y: 1, desc: 'Entry point of the origin. Routes /api/* to FastAPI and pages to Next.js, and spreads load over instances.' },
-    { id: 'next', label: 'Next.js server', sub: 'server-side render', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Renders the page\'s HTML on the server, fetching the data it needs from the API.' },
-    { id: 'api', label: 'FastAPI', sub: '/api/series/{slug}', kind: 'service', icon: 'api', x: 4, y: 1, desc: 'Business logic. Reads the series and its first chapter range from PostgreSQL.' },
-    { id: 'db', label: 'PostgreSQL', sub: 'series, chapters', kind: 'db', icon: 'db', x: 4, y: 2, desc: 'Source of truth for series metadata.' }
+    { id: 'proxy', label: 'Reverse proxy', sub: 'nginx / load balancer', kind: 'edge', icon: 'split', x: 2, y: 2, desc: 'Entry point of the origin. Routes /api/* to FastAPI and pages to Next.js, and spreads load over instances.' },
+    { id: 'next', label: 'Next.js server', sub: 'server-side render', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Renders the page\'s HTML on the server, fetching the data it needs from the API.' },
+    { id: 'api', label: 'FastAPI', sub: '/api/series/{slug}', kind: 'service', icon: 'api', x: 3, y: 1, desc: 'Business logic. Reads the series and its first chapter range from PostgreSQL.' },
+    { id: 'db', label: 'PostgreSQL', sub: 'series, chapters', kind: 'db', icon: 'db', x: 4, y: 1, desc: 'Source of truth for series metadata.' }
   ],
   pseudo: `
 url = parse("https://madgate.app/series/static-bloom")
@@ -10843,9 +10845,9 @@ flow({
   nodes: [
     { id: 'app', label: 'Order API', sub: 'FastAPI', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'The application. It does not know which database is which: it talks to the router.' },
     { id: 'router', label: 'Query router', sub: 'proxy / driver', kind: 'edge', icon: 'split', x: 1, y: 1, desc: 'Sends writes and transactions to the primary, plain reads to a replica. Can be a proxy (ProxySQL, Pgpool-II) or logic in the app\'s data layer.' },
-    { id: 'primary', label: 'Primary', sub: 'PostgreSQL, read-write', kind: 'db', icon: 'db', x: 2, y: 1, desc: 'The single leader. The only node that accepts writes. Every change is first appended to its write-ahead log (WAL).' },
-    { id: 'wal', label: 'WAL sender', sub: 'streams log records', kind: 'worker', icon: 'log', x: 2, y: 0, desc: 'One process per connected standby. Reads new WAL from the primary and streams it over a replication connection.' },
-    { id: 'r1', label: 'Replica 1', sub: 'hot standby, zone b', kind: 'db', icon: 'db', x: 3, y: 0, desc: 'Read-only copy. Receives WAL, writes it to disk, replays it. Can be the synchronous standby.' },
+    { id: 'primary', label: 'Primary', sub: 'PostgreSQL, read-write', kind: 'db', icon: 'db', x: 2, y: 0, desc: 'The single leader. The only node that accepts writes. Every change is first appended to its write-ahead log (WAL).' },
+    { id: 'wal', label: 'WAL sender', sub: 'streams log records', kind: 'worker', icon: 'log', x: 2, y: 2, desc: 'One process per connected standby. Reads new WAL from the primary and streams it over a replication connection.' },
+    { id: 'r1', label: 'Replica 1', sub: 'hot standby, zone b', kind: 'db', icon: 'db', x: 2, y: 1, desc: 'Read-only copy. Receives WAL, writes it to disk, replays it. Can be the synchronous standby.' },
     { id: 'r2', label: 'Replica 2', sub: 'hot standby, zone c', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'Second read-only copy, asynchronous. Usually a few milliseconds behind; more under load.' }
   ],
   pseudo: `
@@ -11005,12 +11007,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Order API', sub: 'connects via VIP', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Connects to a stable address (virtual IP, DNS name or proxy) that always points to whoever holds the leader key.' },
-    { id: 'proxy', label: 'HAProxy', sub: 'checks /primary', kind: 'edge', icon: 'split', x: 1, y: 1, desc: 'Health-checks each node\'s Patroni REST endpoint and only routes writes to the node that answers 200 on /primary.' },
-    { id: 'p', label: 'pg-1 (primary)', sub: 'Patroni + PostgreSQL', kind: 'db', icon: 'db', x: 2, y: 0, desc: 'Current leader. Its Patroni agent renews the leader key every loop (default 10 s). If it cannot renew, it demotes itself.' },
-    { id: 'r1', label: 'pg-2 (replica)', sub: 'lag 0 MB', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'Streaming replica with an agent that watches the leader key.' },
-    { id: 'r2', label: 'pg-3 (replica)', sub: 'lag 40 MB', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'A replica that fell behind during a backup. Too far behind to be a safe leader.' },
-    { id: 'dcs', label: 'etcd', sub: '3-node consensus store', kind: 'cache', icon: 'lock', x: 3, y: 0, desc: 'Distributed configuration store. Holds /service/shop/leader with a TTL. Uses Raft itself, so it stays correct as long as a majority of its nodes are up.' }
+    { id: 'app', label: 'Order API', sub: 'connects via VIP', kind: 'client', icon: 'laptop', x: 0, y: 0, desc: 'Connects to a stable address (virtual IP, DNS name or proxy) that always points to whoever holds the leader key.' },
+    { id: 'proxy', label: 'HAProxy', sub: 'checks /primary', kind: 'edge', icon: 'split', x: 2, y: 1, desc: 'Health-checks each node\'s Patroni REST endpoint and only routes writes to the node that answers 200 on /primary.' },
+    { id: 'p', label: 'pg-1 (primary)', sub: 'Patroni + PostgreSQL', kind: 'db', icon: 'db', x: 1, y: 0, desc: 'Current leader. Its Patroni agent renews the leader key every loop (default 10 s). If it cannot renew, it demotes itself.' },
+    { id: 'r1', label: 'pg-2 (replica)', sub: 'lag 0 MB', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'Streaming replica with an agent that watches the leader key.' },
+    { id: 'r2', label: 'pg-3 (replica)', sub: 'lag 40 MB', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'A replica that fell behind during a backup. Too far behind to be a safe leader.' },
+    { id: 'dcs', label: 'etcd', sub: '3-node consensus store', kind: 'cache', icon: 'lock', x: 2, y: 0, desc: 'Distributed configuration store. Holds /service/shop/leader with a TTL. Uses Raft itself, so it stays correct as long as a majority of its nodes are up.' }
   ],
   pseudo: `
 # every agent, every loop_wait (10 s)
@@ -11134,11 +11136,11 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'eu', label: 'User in Brussels', sub: 'web app', kind: 'client', icon: 'laptop', x: 0, y: 0, desc: 'Routed to the Frankfurt region by GeoDNS.' },
-    { id: 'us', label: 'Teammate in Boston', sub: 'mobile app', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Routed to the Virginia region.' },
+    { id: 'us', label: 'Teammate in Boston', sub: 'mobile app', kind: 'client', icon: 'phone', x: 2, y: 2, desc: 'Routed to the Virginia region.' },
     { id: 'fra', label: 'Leader eu-central', sub: 'Frankfurt, writable', kind: 'db', icon: 'db', x: 1, y: 0, desc: 'Accepts writes for European users and replicates them asynchronously to the other leader.' },
-    { id: 'iad', label: 'Leader us-east', sub: 'Virginia, writable', kind: 'db', icon: 'db', x: 1, y: 2, desc: 'Accepts writes for American users and replicates them to Frankfurt.' },
-    { id: 'link', label: 'Replication link', sub: '~90 ms across the Atlantic', kind: 'queue', icon: 'route', x: 2, y: 1, desc: 'Ships each leader\'s changes to the other, with the version metadata needed to detect conflicts.' },
-    { id: 'resolve', label: 'Conflict resolver', sub: 'runs in both regions', kind: 'worker', icon: 'split', x: 3, y: 1, desc: 'Same rule in every region, so both converge to the same value: e.g. highest timestamp wins, or a field-level merge.' }
+    { id: 'iad', label: 'Leader us-east', sub: 'Virginia, writable', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'Accepts writes for American users and replicates them to Frankfurt.' },
+    { id: 'link', label: 'Replication link', sub: '~90 ms across the Atlantic', kind: 'queue', icon: 'route', x: 2, y: 0, desc: 'Ships each leader\'s changes to the other, with the version metadata needed to detect conflicts.' },
+    { id: 'resolve', label: 'Conflict resolver', sub: 'runs in both regions', kind: 'worker', icon: 'split', x: 2, y: 1, desc: 'Same rule in every region, so both converge to the same value: e.g. highest timestamp wins, or a field-level merge.' }
   ],
   pseudo: `
 def local_write(region, key, change):
@@ -11247,13 +11249,13 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Web server', sub: 'cache client', kind: 'client', icon: 'server', x: 0, y: 1, desc: 'Needs the cached value for a key and must know which cache server holds it.' },
-    { id: 'ring', label: 'Hash ring', sub: '0 … 2³²−1', kind: 'cache', icon: 'ring', x: 1, y: 1, desc: 'Keys and servers hashed into the same space, joined end to end. A key belongs to the first server clockwise from it.' },
-    { id: 's1', label: 'cache-1', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 2, y: 0, desc: 'Owns the ring ranges ending at its virtual nodes.' },
-    { id: 's2', label: 'cache-2', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 3, y: 0, desc: 'Another cache server.' },
-    { id: 's4', label: 'cache-4', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 3, y: 2, desc: 'Another cache server.' },
-    { id: 's5', label: 'cache-5 (new)', sub: 'joins at 14:00', kind: 'cache', icon: 'cache', x: 2, y: 2, desc: 'Added during a traffic spike. Takes over some ranges from its clockwise neighbours only.' },
-    { id: 'db', label: 'Database', sub: 'source of truth', kind: 'db', icon: 'db', x: 1, y: 2, desc: 'Every cache miss lands here. A mass remap would turn into a wave of misses.' }
+    { id: 'app', label: 'Web server', sub: 'cache client', kind: 'client', icon: 'server', x: 2, y: 2, desc: 'Needs the cached value for a key and must know which cache server holds it.' },
+    { id: 'ring', label: 'Hash ring', sub: '0 … 2³²−1', kind: 'cache', icon: 'ring', x: 2, y: 1, desc: 'Keys and servers hashed into the same space, joined end to end. A key belongs to the first server clockwise from it.' },
+    { id: 's1', label: 'cache-1', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 0, y: 0, desc: 'Owns the ring ranges ending at its virtual nodes.' },
+    { id: 's2', label: 'cache-2', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 3, y: 1, desc: 'Another cache server.' },
+    { id: 's4', label: 'cache-4', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 1, y: 1, desc: 'Another cache server.' },
+    { id: 's5', label: 'cache-5 (new)', sub: 'joins at 14:00', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Added during a traffic spike. Takes over some ranges from its clockwise neighbours only.' },
+    { id: 'db', label: 'Database', sub: 'source of truth', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'Every cache miss lands here. A mass remap would turn into a wave of misses.' }
   ],
   pseudo: `
 ring = SortedMap()                               # position -> server
@@ -11483,11 +11485,11 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'q', label: 'Query executor', sub: 'PUT / GET', kind: 'client', icon: 'api', x: 0, y: 1, desc: 'Receives a write or read for one key from the SQL layer or API.' },
-    { id: 'wal', label: 'Write-ahead log', sub: 'append-only file', kind: 'queue', icon: 'log', x: 1, y: 0, desc: 'Every change is appended and flushed here first, so it can be replayed after a crash. Both engine types use one.' },
-    { id: 'bt', label: 'B-tree', sub: 'InnoDB, 16 KB pages', kind: 'db', icon: 'tree', x: 2, y: 0, desc: 'A balanced tree of fixed-size pages. Finding a key reads one page per level (3–4 levels for millions of rows). In InnoDB the rows live in the clustered index\'s leaf pages and are updated in place. PostgreSQL also uses B-trees, but for its indexes; its rows live in a separate heap.' },
-    { id: 'mem', label: 'Memtable', sub: 'sorted, in memory', kind: 'cache', icon: 'cache', x: 1, y: 2, desc: 'LSM engines insert writes into an in-memory sorted structure (a skip list in RocksDB). Fast: no disk seek per write.' },
-    { id: 'sst', label: 'SSTables L0…Ln', sub: 'immutable sorted files', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'When the memtable fills, it is written out as a sorted, immutable file. Background compaction merges files and drops overwritten or deleted values.' },
-    { id: 'bloom', label: 'Bloom filters', sub: 'one per file', kind: 'cache', icon: 'filter', x: 2, y: 2, desc: 'A compact bit set that answers "definitely not in this file" or "maybe". Lets reads skip most SSTables.' }
+    { id: 'wal', label: 'Write-ahead log', sub: 'append-only file', kind: 'queue', icon: 'log', x: 0, y: 0, desc: 'Every change is appended and flushed here first, so it can be replayed after a crash. Both engine types use one.' },
+    { id: 'bt', label: 'B-tree', sub: 'InnoDB, 16 KB pages', kind: 'db', icon: 'tree', x: 1, y: 0, desc: 'A balanced tree of fixed-size pages. Finding a key reads one page per level (3–4 levels for millions of rows). In InnoDB the rows live in the clustered index\'s leaf pages and are updated in place. PostgreSQL also uses B-trees, but for its indexes; its rows live in a separate heap.' },
+    { id: 'mem', label: 'Memtable', sub: 'sorted, in memory', kind: 'cache', icon: 'cache', x: 2, y: 1, desc: 'LSM engines insert writes into an in-memory sorted structure (a skip list in RocksDB). Fast: no disk seek per write.' },
+    { id: 'sst', label: 'SSTables L0…Ln', sub: 'immutable sorted files', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'When the memtable fills, it is written out as a sorted, immutable file. Background compaction merges files and drops overwritten or deleted values.' },
+    { id: 'bloom', label: 'Bloom filters', sub: 'one per file', kind: 'cache', icon: 'filter', x: 1, y: 2, desc: 'A compact bit set that answers "definitely not in this file" or "maybe". Lets reads skip most SSTables.' }
   ],
   pseudo: `
 def put(key, value):
@@ -11875,10 +11877,10 @@ flow({
     { id: 'ingest', label: 'Ingestion worker', sub: 'parse → chunk', kind: 'worker', icon: 'tool', x: 1, y: 0, desc: 'Extracts text, cleans it, splits it into chunks, and attaches metadata (title, URL, section, ACL).' },
     { id: 'embed', label: 'Embedding model', sub: 'text → 1536-d vector', kind: 'ai', icon: 'vector', x: 2, y: 0, desc: 'Turns text into a vector so that texts with similar meaning are close together. Used for chunks offline and for questions online.' },
     { id: 'vdb', label: 'Vector + keyword index', sub: 'HNSW + BM25', kind: 'db', icon: 'db', x: 3, y: 0, desc: 'Stores each chunk\'s vector (approximate nearest-neighbour index) and its words (BM25 inverted index), plus metadata filters.' },
-    { id: 'user', label: 'Employee', sub: 'chat UI', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Asks a question in natural language.' },
-    { id: 'app', label: 'RAG service', sub: 'orchestrator', kind: 'service', icon: 'server', x: 1, y: 2, desc: 'Runs the online steps: embed, retrieve, rerank, build the prompt, call the LLM, attach citations.' },
-    { id: 'rerank', label: 'Reranker', sub: 'cross-encoder', kind: 'ai', icon: 'filter', x: 3, y: 2, desc: 'Scores each (question, chunk) pair together. Slower but much more accurate than vector similarity, so it runs only on the top candidates.' },
-    { id: 'llm', label: 'LLM', sub: 'generator', kind: 'ai', icon: 'brain', x: 4, y: 1, desc: 'Writes the answer using only the supplied passages and cites them.' }
+    { id: 'user', label: 'Employee', sub: 'chat UI', kind: 'client', icon: 'user', x: 3, y: 2, desc: 'Asks a question in natural language.' },
+    { id: 'app', label: 'RAG service', sub: 'orchestrator', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Runs the online steps: embed, retrieve, rerank, build the prompt, call the LLM, attach citations.' },
+    { id: 'rerank', label: 'Reranker', sub: 'cross-encoder', kind: 'ai', icon: 'filter', x: 4, y: 1, desc: 'Scores each (question, chunk) pair together. Slower but much more accurate than vector similarity, so it runs only on the top candidates.' },
+    { id: 'llm', label: 'LLM', sub: 'generator', kind: 'ai', icon: 'brain', x: 4, y: 2, desc: 'Writes the answer using only the supplied passages and cites them.' }
   ],
   pseudo: `
 # offline: ingestion
@@ -12019,9 +12021,9 @@ flow({
     { id: 'user', label: 'User', sub: 'support chat', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks a question that may be ambiguous or need several sources.' },
     { id: 'agent', label: 'RAG agent', sub: 'LLM + state machine', kind: 'ai', icon: 'robot', x: 1, y: 1, desc: 'An LLM with tools, run inside a small graph of states (route, retrieve, grade, rewrite, generate). The graph caps the number of loops.' },
     { id: 'docs', label: 'Docs vector index', sub: 'product manuals', kind: 'db', icon: 'vector', x: 2, y: 0, desc: 'The standard RAG index from the RAG flow.' },
-    { id: 'sql', label: 'Orders DB', sub: 'read-only SQL tool', kind: 'db', icon: 'db', x: 3, y: 0, desc: 'Structured data the agent can query through a restricted tool.' },
-    { id: 'grader', label: 'Relevance grader', sub: 'small LLM / classifier', kind: 'ai', icon: 'check', x: 2, y: 2, desc: 'Judges each retrieved chunk: does it actually answer the question? Corrective RAG calls this a retrieval evaluator.' },
-    { id: 'web', label: 'Web search API', sub: 'fallback source', kind: 'external', icon: 'globe', x: 3, y: 2, desc: 'Used when internal sources do not have a good answer.' }
+    { id: 'sql', label: 'Orders DB', sub: 'read-only SQL tool', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'Structured data the agent can query through a restricted tool.' },
+    { id: 'grader', label: 'Relevance grader', sub: 'small LLM / classifier', kind: 'ai', icon: 'check', x: 1, y: 2, desc: 'Judges each retrieved chunk: does it actually answer the question? Corrective RAG calls this a retrieval evaluator.' },
+    { id: 'web', label: 'Web search API', sub: 'fallback source', kind: 'external', icon: 'globe', x: 2, y: 2, desc: 'Used when internal sources do not have a good answer.' }
   ],
   pseudo: `
 def agentic_rag(q, max_rounds=3):
@@ -12402,8 +12404,8 @@ flow({
     { id: 'user', label: 'User', sub: 'question', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks a question no single lookup answers.' },
     { id: 'agent', label: 'ReAct loop', sub: 'controller', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Appends Thought, Action and Observation lines to one growing transcript and sends it back to the model each time.' },
     { id: 'llm', label: 'LLM', sub: 'writes thoughts + actions', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Generates the next Thought and Action given the transcript so far.' },
-    { id: 'search', label: 'search[]', sub: 'Wikipedia-style API', kind: 'external', icon: 'search', x: 3, y: 0, desc: 'Returns the first paragraph of the best matching page, or similar titles if there is no exact match.' },
-    { id: 'calc', label: 'calculate[]', sub: 'Python sandbox', kind: 'worker', icon: 'cpu', x: 3, y: 2, desc: 'Evaluates arithmetic exactly, because models make arithmetic slips.' },
+    { id: 'search', label: 'search[]', sub: 'Wikipedia-style API', kind: 'external', icon: 'search', x: 2, y: 0, desc: 'Returns the first paragraph of the best matching page, or similar titles if there is no exact match.' },
+    { id: 'calc', label: 'calculate[]', sub: 'Python sandbox', kind: 'worker', icon: 'cpu', x: 3, y: 1, desc: 'Evaluates arithmetic exactly, because models make arithmetic slips.' },
     { id: 'mem', label: 'Reflection notes', sub: 'Reflexion memory', kind: 'cache', icon: 'doc', x: 2, y: 2, desc: 'Short lessons the agent writes after a failed attempt, given to the next attempt.' }
   ],
   pseudo: `
@@ -12785,9 +12787,9 @@ flow({
     { id: 'user', label: 'Student', sub: 'chat app', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Talks to the assistant over many sessions.' },
     { id: 'app', label: 'Assistant backend', sub: 'context builder', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Assembles each prompt: system prompt + recalled memories + summary of old turns + recent turns. Decides what to keep, compress or drop.' },
     { id: 'llm', label: 'LLM', sub: 'stateless', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Sees only the prompt it is given on each call.' },
-    { id: 'hist', label: 'Session store', sub: 'Redis / Postgres', kind: 'cache', icon: 'layers', x: 2, y: 2, desc: 'Raw turns of the current session plus the rolling summary. Short-term memory.' },
-    { id: 'ext', label: 'Memory extractor', sub: 'small LLM, async', kind: 'worker', icon: 'filter', x: 3, y: 2, desc: 'After a session, pulls out durable facts and decides to add, update or ignore each one.' },
-    { id: 'ltm', label: 'Long-term memory', sub: 'vector + rows', kind: 'db', icon: 'vector', x: 3, y: 0, desc: 'Facts as rows (user_id, text, created_at) with an embedding, searchable by meaning. The user can list and delete them.' }
+    { id: 'hist', label: 'Session store', sub: 'Redis / Postgres', kind: 'cache', icon: 'layers', x: 2, y: 0, desc: 'Raw turns of the current session plus the rolling summary. Short-term memory.' },
+    { id: 'ext', label: 'Memory extractor', sub: 'small LLM, async', kind: 'worker', icon: 'filter', x: 2, y: 2, desc: 'After a session, pulls out durable facts and decides to add, update or ignore each one.' },
+    { id: 'ltm', label: 'Long-term memory', sub: 'vector + rows', kind: 'db', icon: 'vector', x: 3, y: 1, desc: 'Facts as rows (user_id, text, created_at) with an embedding, searchable by meaning. The user can list and delete them.' }
   ],
   pseudo: `
 def build_prompt(user, msg):
@@ -13137,10 +13139,10 @@ flow({
   nodes: [
     { id: 'attn', label: 'Attention block', sub: 'shared by all tokens', kind: 'service', icon: 'layers', x: 0, y: 1, desc: 'The usual self-attention. Every token uses it. Its output goes to the MoE block instead of a single feed-forward network.' },
     { id: 'router', label: 'Router', sub: 'linear layer + softmax', kind: 'edge', icon: 'route', x: 1, y: 1, desc: 'A small learned layer that scores every expert for this token and keeps the top 2.' },
-    { id: 'e3', label: 'Expert 3', sub: 'FFN on GPU 1', kind: 'ai', icon: 'cpu', x: 2, y: 0, desc: 'A feed-forward network. Through training, experts tend to specialize, though not in human-readable topics.' },
+    { id: 'e3', label: 'Expert 3', sub: 'FFN on GPU 1', kind: 'ai', icon: 'cpu', x: 2, y: 1, desc: 'A feed-forward network. Through training, experts tend to specialize, though not in human-readable topics.' },
     { id: 'e6', label: 'Expert 6', sub: 'FFN on GPU 3', kind: 'ai', icon: 'cpu', x: 2, y: 2, desc: 'Another feed-forward network, on another GPU.' },
-    { id: 'others', label: 'Experts 1,2,4,5,7,8', sub: 'idle for this token', kind: 'storage', icon: 'box', x: 3, y: 1, desc: 'Their weights exist (and use memory) but do no work for this token.' },
-    { id: 'mix', label: 'Weighted sum', sub: 'combine', kind: 'worker', icon: 'split', x: 1, y: 2, desc: 'Adds the two expert outputs weighted by the router\'s scores and passes the result to the next layer.' }
+    { id: 'others', label: 'Experts 1,2,4,5,7,8', sub: 'idle for this token', kind: 'storage', icon: 'box', x: 3, y: 0, desc: 'Their weights exist (and use memory) but do no work for this token.' },
+    { id: 'mix', label: 'Weighted sum', sub: 'combine', kind: 'worker', icon: 'split', x: 3, y: 1, desc: 'Adds the two expert outputs weighted by the router\'s scores and passes the result to the next layer.' }
   ],
   pseudo: `
 def moe_layer(x):                              # x: one token's hidden state
@@ -13243,8 +13245,8 @@ flow({
     { id: 'app', label: 'Team app', sub: 'OpenAI SDK', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Calls the gateway exactly as if it were OpenAI, with a virtual key instead of a provider key.' },
     { id: 'gw', label: 'LLM gateway', sub: 'LiteLLM-style proxy', kind: 'edge', icon: 'shield', x: 1, y: 1, desc: 'Authenticates the virtual key, enforces limits, routes to a deployment, retries and falls back, translates request formats between providers.' },
     { id: 'redis', label: 'Redis', sub: 'limits + cooldowns', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Shared counters for requests/tokens per minute and the list of deployments currently cooling down, so all gateway replicas agree.' },
-    { id: 'pa', label: 'Provider A', sub: 'gpt-4o, eu region', kind: 'external', icon: 'cloud', x: 3, y: 0, desc: 'Primary deployment for the "smart" model group.' },
-    { id: 'pb', label: 'Provider B', sub: 'claude, fallback', kind: 'external', icon: 'cloud', x: 3, y: 2, desc: 'Fallback model group, configured for when the primary group fails.' },
+    { id: 'pa', label: 'Provider A', sub: 'gpt-4o, eu region', kind: 'external', icon: 'cloud', x: 2, y: 0, desc: 'Primary deployment for the "smart" model group.' },
+    { id: 'pb', label: 'Provider B', sub: 'claude, fallback', kind: 'external', icon: 'cloud', x: 3, y: 1, desc: 'Fallback model group, configured for when the primary group fails.' },
     { id: 'logs', label: 'Spend DB', sub: 'Postgres', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'One row per call: team, model, tokens, cost, latency, status.' }
   ],
   pseudo: `
@@ -13359,9 +13361,9 @@ flow({
   nodes: [
     { id: 'user', label: 'User', sub: 'help bot', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks a support question.' },
     { id: 'app', label: 'Bot backend', sub: 'cache layer', kind: 'service', icon: 'server', x: 1, y: 1, desc: 'Tries the exact cache, then the semantic cache, then the LLM.' },
-    { id: 'exact', label: 'Exact cache', sub: 'Redis, hash key', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Key = hash of normalised prompt + model + tenant. Cheapest check, zero false hits.' },
-    { id: 'emb', label: 'Embedding model', sub: 'small, fast', kind: 'ai', icon: 'vector', x: 2, y: 0, desc: 'Turns the question into a vector so similar meanings land close together.' },
-    { id: 'vec', label: 'Semantic cache', sub: 'vector index', kind: 'db', icon: 'vector', x: 3, y: 1, desc: 'Stores (question vector, question, answer, tenant, created_at). Finds the nearest stored question.' },
+    { id: 'exact', label: 'Exact cache', sub: 'Redis, hash key', kind: 'cache', icon: 'cache', x: 2, y: 0, desc: 'Key = hash of normalised prompt + model + tenant. Cheapest check, zero false hits.' },
+    { id: 'emb', label: 'Embedding model', sub: 'small, fast', kind: 'ai', icon: 'vector', x: 3, y: 1, desc: 'Turns the question into a vector so similar meanings land close together.' },
+    { id: 'vec', label: 'Semantic cache', sub: 'vector index', kind: 'db', icon: 'vector', x: 1, y: 2, desc: 'Stores (question vector, question, answer, tenant, created_at). Finds the nearest stored question.' },
     { id: 'llm', label: 'LLM', sub: 'slow + paid', kind: 'ai', icon: 'brain', x: 2, y: 2, desc: 'Called only on a miss.' }
   ],
   pseudo: `
@@ -13474,12 +13476,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'chat', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Sends a message.' },
-    { id: 'rules', label: 'Rules + PII redactor', sub: 'regex, NER', kind: 'edge', icon: 'filter', x: 1, y: 1, desc: 'Fast deterministic checks: size limits, blocked terms, and detection of emails, phone numbers and card numbers, which are replaced with placeholders.' },
-    { id: 'cls', label: 'Safety classifier', sub: 'Llama Guard-style', kind: 'ai', icon: 'shield', x: 1, y: 0, desc: 'A small LLM fine-tuned to label a prompt or a response as safe or unsafe, with the violated categories from a taxonomy.' },
+    { id: 'user', label: 'User', sub: 'chat', kind: 'client', icon: 'user', x: 0, y: 0, desc: 'Sends a message.' },
+    { id: 'rules', label: 'Rules + PII redactor', sub: 'regex, NER', kind: 'edge', icon: 'filter', x: 1, y: 0, desc: 'Fast deterministic checks: size limits, blocked terms, and detection of emails, phone numbers and card numbers, which are replaced with placeholders.' },
+    { id: 'cls', label: 'Safety classifier', sub: 'Llama Guard-style', kind: 'ai', icon: 'shield', x: 2, y: 0, desc: 'A small LLM fine-tuned to label a prompt or a response as safe or unsafe, with the violated categories from a taxonomy.' },
     { id: 'llm', label: 'Main LLM', sub: 'the product model', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Generates the answer. Has its own safety training, but the app does not rely on it alone.' },
-    { id: 'val', label: 'Output validator', sub: 'schema + moderation', kind: 'worker', icon: 'check', x: 3, y: 1, desc: 'Checks the answer against a JSON Schema and runs the safety classifier on the response.' },
-    { id: 'log', label: 'Review queue', sub: 'trust & safety', kind: 'db', icon: 'log', x: 3, y: 2, desc: 'Blocked items with category and score, sampled for human review to tune thresholds.' }
+    { id: 'val', label: 'Output validator', sub: 'schema + moderation', kind: 'worker', icon: 'check', x: 2, y: 2, desc: 'Checks the answer against a JSON Schema and runs the safety classifier on the response.' },
+    { id: 'log', label: 'Review queue', sub: 'trust & safety', kind: 'db', icon: 'log', x: 3, y: 1, desc: 'Blocked items with category and score, sampled for human review to tune thresholds.' }
   ],
   pseudo: `
 text, pii = redact(msg)                       # "email me at <EMAIL_1>"
@@ -13593,7 +13595,7 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'trusted', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'The only source of instructions.' },
+    { id: 'user', label: 'User', sub: 'trusted', kind: 'client', icon: 'user', x: 2, y: 1, desc: 'The only source of instructions.' },
     { id: 'plan', label: 'Privileged planner', sub: 'LLM with tools', kind: 'ai', icon: 'brain', x: 1, y: 1, desc: 'Turns the user\'s request into a fixed plan of tool calls. It never reads email bodies, only references to them.' },
     { id: 'inbox', label: 'Inbox', sub: 'untrusted content', kind: 'db', icon: 'inbox', x: 2, y: 0, desc: 'Anyone on the internet can put text here.' },
     { id: 'q', label: 'Quarantined LLM', sub: 'no tools', kind: 'ai', icon: 'lock', x: 3, y: 0, desc: 'Reads untrusted text to extract or summarize. Has no tool access, so even if it is fooled it cannot act.' },
@@ -13710,11 +13712,11 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'data', label: 'Dataset builder', sub: 'chats → JSONL', kind: 'worker', icon: 'filter', x: 0, y: 1, desc: 'Cleans past chats, removes personal data, formats them as prompt/response pairs, splits train and test.' },
-    { id: 'base', label: 'Base model', sub: '8B, frozen, 4-bit', kind: 'storage', icon: 'box', x: 1, y: 0, desc: 'The pretrained weights. Never updated. In QLoRA they are stored in 4-bit NF4 to save memory.' },
+    { id: 'base', label: 'Base model', sub: '8B, frozen, 4-bit', kind: 'storage', icon: 'box', x: 0, y: 0, desc: 'The pretrained weights. Never updated. In QLoRA they are stored in 4-bit NF4 to save memory.' },
     { id: 'train', label: 'Trainer', sub: 'PEFT on 1 GPU', kind: 'ai', icon: 'gpu', x: 1, y: 1, desc: 'Runs forward and backward passes; gradients flow through the frozen weights into the adapters only.' },
-    { id: 'eval', label: 'Eval harness', sub: 'held-out set', kind: 'worker', icon: 'check', x: 2, y: 2, desc: 'Compares base vs base+adapter on unseen chats with automatic metrics and an LLM judge.' },
-    { id: 'reg', label: 'Adapter registry', sub: 'object storage', kind: 'storage', icon: 'folder', x: 3, y: 1, desc: 'Versioned adapter files with their eval scores.' },
-    { id: 'srv', label: 'Inference server', sub: 'multi-LoRA', kind: 'service', icon: 'server', x: 3, y: 0, desc: 'One copy of the base model in GPU memory, many small adapters loaded on demand per request.' }
+    { id: 'eval', label: 'Eval harness', sub: 'held-out set', kind: 'worker', icon: 'check', x: 1, y: 2, desc: 'Compares base vs base+adapter on unseen chats with automatic metrics and an LLM judge.' },
+    { id: 'reg', label: 'Adapter registry', sub: 'object storage', kind: 'storage', icon: 'folder', x: 2, y: 2, desc: 'Versioned adapter files with their eval scores.' },
+    { id: 'srv', label: 'Inference server', sub: 'multi-LoRA', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'One copy of the base model in GPU memory, many small adapters loaded on demand per request.' }
   ],
   pseudo: `
 ds = load_jsonl("support.jsonl").train_test_split(test_size=0.1)
@@ -13824,14 +13826,14 @@ flow({
     functional: ['Turn a pretrained model into an assistant that follows instructions helpfully and harmlessly.'],
     nonFunctional: ['Do not drift so far from the base model that fluency or knowledge degrade.', 'Training stable enough to reproduce.']
   },
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
     { id: 'lab', label: 'Labelers', sub: 'write + compare', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Write ideal answers to prompts, and pick the better of two model answers.' },
-    { id: 'sft', label: 'SFT model', sub: 'policy start', kind: 'ai', icon: 'brain', x: 1, y: 1, desc: 'The pretrained model fine-tuned on demonstrations. It also generates the answer pairs labelers compare.' },
+    { id: 'sft', label: 'SFT model', sub: 'policy start', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'The pretrained model fine-tuned on demonstrations. It also generates the answer pairs labelers compare.' },
     { id: 'pairs', label: 'Preference data', sub: 'prompt, chosen, rejected', kind: 'db', icon: 'vote', x: 1, y: 2, desc: 'Hundreds of thousands of comparisons.' },
-    { id: 'rm', label: 'Reward model', sub: 'scores an answer', kind: 'ai', icon: 'gauge', x: 2, y: 0, desc: 'A model trained to give the chosen answer a higher score than the rejected one.' },
+    { id: 'rm', label: 'Reward model', sub: 'scores an answer', kind: 'ai', icon: 'gauge', x: 2, y: 2, desc: 'A model trained to give the chosen answer a higher score than the rejected one.' },
     { id: 'ppo', label: 'PPO trainer', sub: 'RL loop', kind: 'worker', icon: 'cpu', x: 3, y: 1, desc: 'Samples answers from the policy, scores them with the reward model minus a KL penalty, and updates the policy.' },
-    { id: 'dpo', label: 'DPO trainer', sub: 'no RM, no sampling', kind: 'worker', icon: 'split', x: 2, y: 2, desc: 'Updates the policy directly from preference pairs, comparing its likelihoods to a frozen reference copy.' }
+    { id: 'dpo', label: 'DPO trainer', sub: 'no RM, no sampling', kind: 'worker', icon: 'split', x: 2, y: 3, desc: 'Updates the policy directly from preference pairs, comparing its likelihoods to a frozen reference copy.' }
   ],
   pseudo: `
 sft = finetune(pretrained, demonstrations)          # step 1
@@ -14059,10 +14061,10 @@ flow({
   nodes: [
     { id: 'app', label: 'Mobile app', sub: 'home screen', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Requests a feed and reports what the user saw and did.' },
     { id: 'rec', label: 'Recommendation service', sub: 'orchestrates funnel', kind: 'service', icon: 'server', x: 1, y: 1, desc: 'Calls retrievers, fetches features, calls the ranker, applies rules.' },
-    { id: 'ann', label: 'Candidate retrievers', sub: 'two-tower ANN + others', kind: 'db', icon: 'vector', x: 1, y: 0, desc: 'Nearest-neighbour search between the user embedding and 10M item embeddings, plus simpler sources (subscriptions, trending).' },
-    { id: 'fs', label: 'Feature store', sub: 'online, Redis', kind: 'cache', icon: 'layers', x: 2, y: 0, desc: 'Fresh per-user and per-item features: watch history, item click-through rate in the last hour, creator stats.' },
+    { id: 'ann', label: 'Candidate retrievers', sub: 'two-tower ANN + others', kind: 'db', icon: 'vector', x: 2, y: 0, desc: 'Nearest-neighbour search between the user embedding and 10M item embeddings, plus simpler sources (subscriptions, trending).' },
+    { id: 'fs', label: 'Feature store', sub: 'online, Redis', kind: 'cache', icon: 'layers', x: 2, y: 2, desc: 'Fresh per-user and per-item features: watch history, item click-through rate in the last hour, creator stats.' },
     { id: 'rank', label: 'Ranking model', sub: 'deep net on GPU', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Predicts for each candidate the probability of click, watch time, like; combines them into one score.' },
-    { id: 'log', label: 'Event log', sub: 'Kafka → lake', kind: 'queue', icon: 'queue', x: 2, y: 2, desc: 'Impressions and interactions, joined with the features used at serving time to make training data.' }
+    { id: 'log', label: 'Event log', sub: 'Kafka → lake', kind: 'queue', icon: 'queue', x: 1, y: 2, desc: 'Impressions and interactions, joined with the features used at serving time to make training data.' }
   ],
   pseudo: `
 u = user_tower(user_features)                     # embedding, cached
@@ -14170,12 +14172,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'ds', label: 'Data scientist', sub: 'feature repo (Git)', kind: 'client', icon: 'laptop', x: 0, y: 0, desc: 'Writes feature definitions as code and reviews them like any other code.' },
-    { id: 'reg', label: 'Registry', sub: 'definitions', kind: 'db', icon: 'doc', x: 1, y: 0, desc: 'The catalog: entities, feature views, sources, TTLs, owners.' },
-    { id: 'off', label: 'Offline store', sub: 'BigQuery / Parquet', kind: 'storage', icon: 'db', x: 2, y: 0, desc: 'All historical feature values with timestamps. Used to build training sets.' },
-    { id: 'mat', label: 'Materialization job', sub: 'every 15 min', kind: 'worker', icon: 'clock', x: 2, y: 1, desc: 'Copies the latest value per entity from the offline store to the online store.' },
-    { id: 'on', label: 'Online store', sub: 'Redis', kind: 'cache', icon: 'cache', x: 3, y: 1, desc: 'Only the latest value per entity, keyed for fast lookup.' },
-    { id: 'api', label: 'Fraud service', sub: 'model at payment time', kind: 'service', icon: 'shield', x: 1, y: 2, desc: 'Fetches features for the card and merchant, runs the model, approves or blocks.' }
+    { id: 'ds', label: 'Data scientist', sub: 'feature repo (Git)', kind: 'client', icon: 'laptop', x: 2, y: 0, desc: 'Writes feature definitions as code and reviews them like any other code.' },
+    { id: 'reg', label: 'Registry', sub: 'definitions', kind: 'db', icon: 'doc', x: 3, y: 0, desc: 'The catalog: entities, feature views, sources, TTLs, owners.' },
+    { id: 'off', label: 'Offline store', sub: 'BigQuery / Parquet', kind: 'storage', icon: 'db', x: 2, y: 1, desc: 'All historical feature values with timestamps. Used to build training sets.' },
+    { id: 'mat', label: 'Materialization job', sub: 'every 15 min', kind: 'worker', icon: 'clock', x: 1, y: 1, desc: 'Copies the latest value per entity from the offline store to the online store.' },
+    { id: 'on', label: 'Online store', sub: 'Redis', kind: 'cache', icon: 'cache', x: 1, y: 2, desc: 'Only the latest value per entity, keyed for fast lookup.' },
+    { id: 'api', label: 'Fraud service', sub: 'model at payment time', kind: 'service', icon: 'shield', x: 0, y: 2, desc: 'Fetches features for the card and merchant, runs the model, approves or blocks.' }
   ],
   pseudo: `
 card = Entity(name="card", join_keys=["card_id"])
@@ -14275,12 +14277,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'sched', label: 'Orchestrator', sub: 'Airflow / Kubeflow', kind: 'worker', icon: 'clock', x: 0, y: 1, desc: 'Runs the pipeline on a schedule or on a trigger: validate data, train, evaluate, register.' },
-    { id: 'train', label: 'Training job', sub: 'GPU/CPU cluster', kind: 'ai', icon: 'cpu', x: 1, y: 0, desc: 'Trains on the latest data window and evaluates on a held-out recent period.' },
-    { id: 'track', label: 'Tracking + registry', sub: 'MLflow', kind: 'db', icon: 'folder', x: 2, y: 0, desc: 'Stores each run\'s parameters, metrics and artifacts, and versioned registered models with aliases such as "champion".' },
-    { id: 'srv', label: 'Model serving', sub: 'v7 95% / v8 5%', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Serves predictions; can split traffic between versions.' },
-    { id: 'app', label: 'Shop backend', sub: 'asks for forecasts', kind: 'client', icon: 'building', x: 3, y: 1, desc: 'Calls the model to plan stock.' },
-    { id: 'mon', label: 'Monitor', sub: 'drift + accuracy', kind: 'worker', icon: 'chart', x: 1, y: 2, desc: 'Compares live input distributions with training data and, once true values arrive, live error with offline error.' }
+    { id: 'sched', label: 'Orchestrator', sub: 'Airflow / Kubeflow', kind: 'worker', icon: 'clock', x: 0, y: 2, desc: 'Runs the pipeline on a schedule or on a trigger: validate data, train, evaluate, register.' },
+    { id: 'train', label: 'Training job', sub: 'GPU/CPU cluster', kind: 'ai', icon: 'cpu', x: 1, y: 1, desc: 'Trains on the latest data window and evaluates on a held-out recent period.' },
+    { id: 'track', label: 'Tracking + registry', sub: 'MLflow', kind: 'db', icon: 'folder', x: 2, y: 1, desc: 'Stores each run\'s parameters, metrics and artifacts, and versioned registered models with aliases such as "champion".' },
+    { id: 'srv', label: 'Model serving', sub: 'v7 95% / v8 5%', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Serves predictions; can split traffic between versions.' },
+    { id: 'app', label: 'Shop backend', sub: 'asks for forecasts', kind: 'client', icon: 'building', x: 2, y: 0, desc: 'Calls the model to plan stock.' },
+    { id: 'mon', label: 'Monitor', sub: 'drift + accuracy', kind: 'worker', icon: 'chart', x: 3, y: 2, desc: 'Compares live input distributions with training data and, once true values arrive, live error with offline error.' }
   ],
   pseudo: `
 with mlflow.start_run():
@@ -14392,12 +14394,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'phone', label: 'Phone app', sub: 'mic + speaker', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Captures audio, plays the reply, and sends audio continuously, including while the assistant talks.' },
-    { id: 'rtc', label: 'Media server', sub: 'WebRTC, Opus', kind: 'edge', icon: 'globe', x: 1, y: 1, desc: 'Receives 20 ms Opus audio frames over UDP, handles jitter and packet loss, and sends audio back.' },
-    { id: 'vad', label: 'VAD / turn detector', sub: 'small model', kind: 'worker', icon: 'mic', x: 1, y: 0, desc: 'Decides when the user is speaking and when they have finished their turn.' },
-    { id: 'asr', label: 'Streaming ASR', sub: 'speech → text', kind: 'ai', icon: 'mic', x: 2, y: 0, desc: 'Turns audio into text incrementally, with partial and final results.' },
-    { id: 'llm', label: 'LLM', sub: 'streams tokens', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Generates the reply token by token.' },
-    { id: 'tts', label: 'Streaming TTS', sub: 'text → speech', kind: 'ai', icon: 'speaker', x: 2, y: 2, desc: 'Synthesizes audio sentence by sentence as text arrives.' }
+    { id: 'phone', label: 'Phone app', sub: 'mic + speaker', kind: 'client', icon: 'phone', x: 1, y: 2, desc: 'Captures audio, plays the reply, and sends audio continuously, including while the assistant talks.' },
+    { id: 'rtc', label: 'Media server', sub: 'WebRTC, Opus', kind: 'edge', icon: 'globe', x: 0, y: 1, desc: 'Receives 20 ms Opus audio frames over UDP, handles jitter and packet loss, and sends audio back.' },
+    { id: 'vad', label: 'VAD / turn detector', sub: 'small model', kind: 'worker', icon: 'mic', x: 1, y: 1, desc: 'Decides when the user is speaking and when they have finished their turn.' },
+    { id: 'asr', label: 'Streaming ASR', sub: 'speech → text', kind: 'ai', icon: 'mic', x: 1, y: 0, desc: 'Turns audio into text incrementally, with partial and final results.' },
+    { id: 'llm', label: 'LLM', sub: 'streams tokens', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Generates the reply token by token.' },
+    { id: 'tts', label: 'Streaming TTS', sub: 'text → speech', kind: 'ai', icon: 'speaker', x: 3, y: 2, desc: 'Synthesizes audio sentence by sentence as text arrives.' }
   ],
   pseudo: `
 for frame in rtc.audio_in():                      # 20 ms Opus frames
@@ -14508,10 +14510,10 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'ide', label: 'IDE extension', sub: 'VS Code', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Watches edits, open tabs and cursor position; shows ghost text and agent diffs.' },
-    { id: 'ctx', label: 'Prompt builder', sub: 'context selection', kind: 'service', icon: 'filter', x: 1, y: 1, desc: 'Chooses what fits in the prompt: code before and after the cursor, matching snippets from other open files, imports, file path and language.' },
-    { id: 'cm', label: 'Completion model', sub: 'small, fast, FIM', kind: 'ai', icon: 'spark', x: 2, y: 0, desc: 'A model trained for fill-in-the-middle: given a prefix and a suffix, generate what goes between.' },
-    { id: 'idx', label: 'Repo index', sub: 'embeddings + symbols', kind: 'db', icon: 'vector', x: 1, y: 2, desc: 'Chunks of the codebase with embeddings and a symbol table, so the agent can find relevant files by meaning or by name.' },
-    { id: 'agent', label: 'Agent model', sub: 'large, tool use', kind: 'ai', icon: 'brain', x: 2, y: 2, desc: 'Plans and calls tools: search, read_file, edit_file, run_command.' },
+    { id: 'ctx', label: 'Prompt builder', sub: 'context selection', kind: 'service', icon: 'filter', x: 0, y: 0, desc: 'Chooses what fits in the prompt: code before and after the cursor, matching snippets from other open files, imports, file path and language.' },
+    { id: 'cm', label: 'Completion model', sub: 'small, fast, FIM', kind: 'ai', icon: 'spark', x: 1, y: 0, desc: 'A model trained for fill-in-the-middle: given a prefix and a suffix, generate what goes between.' },
+    { id: 'idx', label: 'Repo index', sub: 'embeddings + symbols', kind: 'db', icon: 'vector', x: 2, y: 2, desc: 'Chunks of the codebase with embeddings and a symbol table, so the agent can find relevant files by meaning or by name.' },
+    { id: 'agent', label: 'Agent model', sub: 'large, tool use', kind: 'ai', icon: 'brain', x: 1, y: 1, desc: 'Plans and calls tools: search, read_file, edit_file, run_command.' },
     { id: 'box', label: 'Sandbox', sub: 'container, no secrets', kind: 'worker', icon: 'box', x: 3, y: 1, desc: 'Where commands and tests run, isolated from the developer\'s credentials and the network where possible.' }
   ],
   pseudo: `
@@ -14623,12 +14625,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'phone photo', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Uploads a 4032×3024 photo with a question.' },
+    { id: 'user', label: 'User', sub: 'phone photo', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Uploads a 4032×3024 photo with a question.' },
     { id: 'api', label: 'API server', sub: 'preprocessing', kind: 'service', icon: 'api', x: 1, y: 1, desc: 'Validates, resizes and cuts the image into tiles according to the detail setting.' },
-    { id: 'enc', label: 'Vision encoder', sub: 'ViT, CLIP-style', kind: 'ai', icon: 'search', x: 2, y: 0, desc: 'Splits each tile into patches (e.g. 14×14 px) and outputs one vector per patch. Pretrained to match images with captions.' },
-    { id: 'proj', label: 'Projector', sub: 'MLP', kind: 'worker', icon: 'split', x: 2, y: 1, desc: 'A small trained network that maps vision vectors into the LLM\'s token-embedding space.' },
-    { id: 'llm', label: 'LLM', sub: 'decoder', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Reads the image tokens and text tokens in one sequence and generates text.' },
-    { id: 'meter', label: 'Usage meter', sub: 'billing', kind: 'db', icon: 'chart', x: 1, y: 2, desc: 'Counts image tokens like text tokens.' }
+    { id: 'enc', label: 'Vision encoder', sub: 'ViT, CLIP-style', kind: 'ai', icon: 'search', x: 2, y: 1, desc: 'Splits each tile into patches (e.g. 14×14 px) and outputs one vector per patch. Pretrained to match images with captions.' },
+    { id: 'proj', label: 'Projector', sub: 'MLP', kind: 'worker', icon: 'split', x: 3, y: 1, desc: 'A small trained network that maps vision vectors into the LLM\'s token-embedding space.' },
+    { id: 'llm', label: 'LLM', sub: 'decoder', kind: 'ai', icon: 'brain', x: 3, y: 0, desc: 'Reads the image tokens and text tokens in one sequence and generates text.' },
+    { id: 'meter', label: 'Usage meter', sub: 'billing', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'Counts image tokens like text tokens.' }
   ],
   pseudo: `
 img = resize(upload, max_side=2048); img = fit_short_side(img, 768)
@@ -14735,12 +14737,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'gives the task', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks for a task and steps in when needed.' },
+    { id: 'user', label: 'User', sub: 'gives the task', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Asks for a task and steps in when needed.' },
     { id: 'loop', label: 'Agent loop', sub: 'your app', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Sends screenshots to the model, executes the actions it returns inside the VM, repeats.' },
-    { id: 'llm', label: 'Vision LLM', sub: 'computer-use tools', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Sees the screenshot and replies with tool calls such as left_click at [x, y] or type "text".' },
+    { id: 'llm', label: 'Vision LLM', sub: 'computer-use tools', kind: 'ai', icon: 'brain', x: 2, y: 0, desc: 'Sees the screenshot and replies with tool calls such as left_click at [x, y] or type "text".' },
     { id: 'vm', label: 'Sandbox VM', sub: 'Xvfb + browser', kind: 'worker', icon: 'box', x: 2, y: 1, desc: 'A virtual X11 display, a window manager and apps. Executes clicks and keystrokes; captures screenshots.' },
     { id: 'site', label: 'Website', sub: 'untrusted content', kind: 'external', icon: 'globe', x: 3, y: 1, desc: 'The page being operated. Its text could contain instructions aimed at the agent.' },
-    { id: 'guard', label: 'Action policy', sub: 'allowlist + pauses', kind: 'edge', icon: 'shield', x: 2, y: 2, desc: 'Blocks domains outside an allowlist and pauses for the human on payments, logins and irreversible actions.' }
+    { id: 'guard', label: 'Action policy', sub: 'allowlist + pauses', kind: 'edge', icon: 'shield', x: 3, y: 2, desc: 'Blocks domains outside an allowlist and pauses for the human on payments, logins and irreversible actions.' }
   ],
   pseudo: `
 messages = [task]
@@ -14851,8 +14853,8 @@ flow({
     { id: 'ex', label: 'Extraction LLM', sub: 'indexing', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Reads each chunk and outputs entities (people, products, issues) and relationships with short descriptions.' },
     { id: 'kg', label: 'Knowledge graph', sub: 'nodes + edges', kind: 'db', icon: 'tree', x: 2, y: 0, desc: 'Merged entities and relationships across all chunks, each linked back to its source chunks.' },
     { id: 'comm', label: 'Communities', sub: 'Leiden, hierarchical', kind: 'worker', icon: 'layers', x: 3, y: 1, desc: 'Clusters of densely connected entities at several levels; each gets an LLM-written summary report.' },
-    { id: 'q', label: 'Query engine', sub: 'global / local', kind: 'service', icon: 'search', x: 1, y: 2, desc: 'Global search map-reduces over community summaries; local search starts from matching entities and their neighbours.' },
-    { id: 'user', label: 'Analyst', sub: 'asks questions', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Asks broad and specific questions.' }
+    { id: 'q', label: 'Query engine', sub: 'global / local', kind: 'service', icon: 'search', x: 2, y: 1, desc: 'Global search map-reduces over community summaries; local search starts from matching entities and their neighbours.' },
+    { id: 'user', label: 'Analyst', sub: 'asks questions', kind: 'client', icon: 'user', x: 2, y: 2, desc: 'Asks broad and specific questions.' }
   ],
   pseudo: `
 # indexing (offline)
@@ -14963,12 +14965,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'prompt', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Types a prompt.' },
+    { id: 'user', label: 'User', sub: 'prompt', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Types a prompt.' },
     { id: 'api', label: 'Image API', sub: 'queue + policy', kind: 'service', icon: 'api', x: 1, y: 1, desc: 'Checks the prompt against policy, queues the job on a GPU worker.' },
     { id: 'te', label: 'Text encoder', sub: 'CLIP / T5', kind: 'ai', icon: 'doc', x: 1, y: 0, desc: 'Turns the prompt into embeddings the denoiser can condition on.' },
     { id: 'unet', label: 'Denoiser', sub: 'U-Net / DiT', kind: 'ai', icon: 'gpu', x: 2, y: 0, desc: 'Predicts the noise in the current latent, given the step number and the text embeddings.' },
-    { id: 'vae', label: 'VAE decoder', sub: 'latent → pixels', kind: 'worker', icon: 'layers', x: 3, y: 1, desc: 'Expands the small latent (e.g. 128×128×4) into the full-resolution image.' },
-    { id: 'safe', label: 'Safety + provenance', sub: 'classifier, C2PA', kind: 'edge', icon: 'shield', x: 2, y: 2, desc: 'Checks the output image and attaches content credentials saying it was AI-generated.' }
+    { id: 'vae', label: 'VAE decoder', sub: 'latent → pixels', kind: 'worker', icon: 'layers', x: 3, y: 0, desc: 'Expands the small latent (e.g. 128×128×4) into the full-resolution image.' },
+    { id: 'safe', label: 'Safety + provenance', sub: 'classifier, C2PA', kind: 'edge', icon: 'shield', x: 3, y: 2, desc: 'Checks the output image and attaches content credentials saying it was AI-generated.' }
   ],
   pseudo: `
 cond = text_encoder(prompt); uncond = text_encoder("")
@@ -15079,10 +15081,10 @@ flow({
   nodes: [
     { id: 'user', label: 'User', sub: 'support chat', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Sends a message; gets a slow answer.' },
     { id: 'agent', label: 'Agent service', sub: 'OTel SDK', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Instrumented: every LLM call and tool call is wrapped in a span.' },
-    { id: 'llm', label: 'LLM provider', sub: 'chat API', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Returns usage (tokens) with each response.' },
-    { id: 'tool', label: 'Tool: order API', sub: 'internal', kind: 'external', icon: 'api', x: 2, y: 2, desc: 'An internal API called by the agent.' },
-    { id: 'col', label: 'OTel Collector', sub: 'batch, redact, sample', kind: 'worker', icon: 'filter', x: 2, y: 1, desc: 'Receives spans over OTLP, removes sensitive attributes, samples, forwards.' },
-    { id: 'ui', label: 'Trace backend', sub: 'Jaeger / Langfuse', kind: 'db', icon: 'chart', x: 3, y: 1, desc: 'Stores traces, shows the span tree and dashboards.' }
+    { id: 'llm', label: 'LLM provider', sub: 'chat API', kind: 'ai', icon: 'brain', x: 2, y: 0, desc: 'Returns usage (tokens) with each response.' },
+    { id: 'tool', label: 'Tool: order API', sub: 'internal', kind: 'external', icon: 'api', x: 3, y: 1, desc: 'An internal API called by the agent.' },
+    { id: 'col', label: 'OTel Collector', sub: 'batch, redact, sample', kind: 'worker', icon: 'filter', x: 1, y: 2, desc: 'Receives spans over OTLP, removes sensitive attributes, samples, forwards.' },
+    { id: 'ui', label: 'Trace backend', sub: 'Jaeger / Langfuse', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'Stores traces, shows the span tree and dashboards.' }
   ],
   pseudo: `
 with tracer.start_as_current_span("invoke_agent support") as root:
@@ -15319,8 +15321,8 @@ flow({
   nodes: [
     { id: 'alice', label: 'Alice\'s phone', sub: 'sends location', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Sends {lat, lng} every 30 s over its WebSocket.' },
     { id: 'ws1', label: 'WebSocket server A', sub: 'stateful', kind: 'service', icon: 'plug', x: 1, y: 1, desc: 'Holds Alice\'s connection. Writes her location, then publishes it on her channel.' },
-    { id: 'cache', label: 'Location cache', sub: 'Redis, TTL 10 min', kind: 'cache', icon: 'pin', x: 1, y: 0, desc: 'Latest location per user. The TTL makes inactive users expire on their own.' },
-    { id: 'hist', label: 'Location history', sub: 'Cassandra', kind: 'db', icon: 'db', x: 1, y: 2, desc: 'Append-only history for other features (and ML). Not on the hot path.' },
+    { id: 'cache', label: 'Location cache', sub: 'Redis, TTL 10 min', kind: 'cache', icon: 'pin', x: 2, y: 0, desc: 'Latest location per user. The TTL makes inactive users expire on their own.' },
+    { id: 'hist', label: 'Location history', sub: 'Cassandra', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'Append-only history for other features (and ML). Not on the hot path.' },
     { id: 'pubsub', label: 'Redis pub/sub', sub: 'channel per user', kind: 'queue', icon: 'route', x: 2, y: 1, desc: 'One lightweight channel per user. Fire-and-forget: if nobody is subscribed, the message is dropped.' },
     { id: 'ws2', label: 'WebSocket server B', sub: 'holds Bob', kind: 'service', icon: 'plug', x: 3, y: 1, desc: 'Subscribed to the channels of all of Bob\'s online friends. Filters by distance before pushing.' },
     { id: 'bob', label: 'Bob\'s phone', sub: 'friend, 1.8 km away', kind: 'client', icon: 'phone', x: 4, y: 1, desc: 'Moves Alice\'s pin on the map.' }
@@ -15436,13 +15438,13 @@ flow({
   estimates: ['At zoom z the world is 2^z × 2^z tiles: zoom 18 is about 68.7 billion tiles, so deep zooms are rendered on demand and cached.'],
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Maps app', sub: 'phone', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Draws tiles, sends searches and route requests, reports its own GPS speed (anonymised) while navigating.' },
-    { id: 'cdn', label: 'Tile CDN', sub: '/tiles/z/x/y', kind: 'edge', icon: 'cdn', x: 1, y: 0, desc: 'Caches static tiles close to users. Tile URLs never change for a given map version.' },
-    { id: 'tiles', label: 'Tile service', sub: 'render / vector tiles', kind: 'storage', icon: 'map', x: 2, y: 0, desc: 'Pre-renders popular zoom levels; renders rare tiles on demand from map data.' },
-    { id: 'geo', label: 'Geocoding', sub: 'address → lat/lng', kind: 'service', icon: 'pin', x: 1, y: 2, desc: 'Parses the text, matches it against an address index, returns coordinates.' },
-    { id: 'route', label: 'Routing engine', sub: 'graph + shortcuts', kind: 'service', icon: 'route', x: 2, y: 1, desc: 'Bidirectional search on a road graph that has precomputed shortcut edges, so it explores thousands of nodes instead of millions.' },
-    { id: 'eta', label: 'ETA model', sub: 'traffic + ML', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Predicts travel time per road segment from live speeds and history.' },
-    { id: 'traffic', label: 'Live traffic', sub: 'stream of GPS speeds', kind: 'queue', icon: 'car', x: 3, y: 2, desc: 'Aggregates anonymised speed reports into current speed per road segment.' }
+    { id: 'app', label: 'Maps app', sub: 'phone', kind: 'client', icon: 'phone', x: 2, y: 1, desc: 'Draws tiles, sends searches and route requests, reports its own GPS speed (anonymised) while navigating.' },
+    { id: 'cdn', label: 'Tile CDN', sub: '/tiles/z/x/y', kind: 'edge', icon: 'cdn', x: 3, y: 2, desc: 'Caches static tiles close to users. Tile URLs never change for a given map version.' },
+    { id: 'tiles', label: 'Tile service', sub: 'render / vector tiles', kind: 'storage', icon: 'map', x: 4, y: 2, desc: 'Pre-renders popular zoom levels; renders rare tiles on demand from map data.' },
+    { id: 'geo', label: 'Geocoding', sub: 'address → lat/lng', kind: 'service', icon: 'pin', x: 1, y: 1, desc: 'Parses the text, matches it against an address index, returns coordinates.' },
+    { id: 'route', label: 'Routing engine', sub: 'graph + shortcuts', kind: 'service', icon: 'route', x: 2, y: 0, desc: 'Bidirectional search on a road graph that has precomputed shortcut edges, so it explores thousands of nodes instead of millions.' },
+    { id: 'eta', label: 'ETA model', sub: 'traffic + ML', kind: 'ai', icon: 'brain', x: 3, y: 0, desc: 'Predicts travel time per road segment from live speeds and history.' },
+    { id: 'traffic', label: 'Live traffic', sub: 'stream of GPS speeds', kind: 'queue', icon: 'car', x: 3, y: 1, desc: 'Aggregates anonymised speed reports into current speed per road segment.' }
   ],
   pseudo: `
 tile = cdn.get(f"/tiles/{z}/{x}/{y}.pbf") or tiles.render(z, x, y)
@@ -15686,14 +15688,14 @@ flow({
   estimates: ['Illustrative: 5 000 hosts × 1 000 series × 1 sample / 15 s ≈ 333 k samples/s.'],
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'svc', label: 'Checkout service', sub: '/metrics endpoint', kind: 'service', icon: 'server', x: 0, y: 1, desc: 'Keeps counters and histograms in memory and prints them as text on GET /metrics.' },
+    { id: 'svc', label: 'Checkout service', sub: '/metrics endpoint', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Keeps counters and histograms in memory and prints them as text on GET /metrics.' },
     { id: 'disc', label: 'Service discovery', sub: 'Kubernetes / Consul', kind: 'service', icon: 'search', x: 1, y: 0, desc: 'Tells the collector which targets exist right now.' },
     { id: 'prom', label: 'Collector', sub: 'Prometheus server', kind: 'worker', icon: 'pulse', x: 1, y: 1, desc: 'Scrapes targets on a schedule, writes samples, evaluates rules.' },
-    { id: 'tsdb', label: 'Time-series DB', sub: 'WAL + blocks', kind: 'db', icon: 'chart', x: 2, y: 1, desc: 'Recent samples in memory and a write-ahead log; every 2 hours they are compacted into an immutable block on disk.' },
+    { id: 'tsdb', label: 'Time-series DB', sub: 'WAL + blocks', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'Recent samples in memory and a write-ahead log; every 2 hours they are compacted into an immutable block on disk.' },
     { id: 'long', label: 'Long-term store', sub: 'object storage', kind: 'storage', icon: 'storage', x: 3, y: 2, desc: 'Old blocks uploaded to cheap object storage and downsampled (e.g. Thanos).' },
-    { id: 'alert', label: 'Alertmanager', sub: 'group, dedupe, route', kind: 'service', icon: 'bell', x: 3, y: 0, desc: 'Groups related alerts, removes duplicates, applies silences, routes to the right receiver.' },
+    { id: 'alert', label: 'Alertmanager', sub: 'group, dedupe, route', kind: 'service', icon: 'bell', x: 2, y: 0, desc: 'Groups related alerts, removes duplicates, applies silences, routes to the right receiver.' },
     { id: 'oncall', label: 'On-call engineer', sub: 'pager / Slack', kind: 'client', icon: 'phone', x: 4, y: 0, desc: 'Gets one page for the incident, not 200.' },
-    { id: 'dash', label: 'Dashboard', sub: 'Grafana', kind: 'client', icon: 'laptop', x: 2, y: 2, desc: 'Runs queries like rate() and histogram_quantile() over a time range.' }
+    { id: 'dash', label: 'Dashboard', sub: 'Grafana', kind: 'client', icon: 'laptop', x: 0, y: 2, desc: 'Runs queries like rate() and histogram_quantile() over a time range.' }
   ],
   pseudo: `
 targets = discovery.list(job="checkout")
@@ -15934,10 +15936,10 @@ flow({
     { id: 'guest', label: 'Guest', sub: 'booking page', kind: 'client', icon: 'browser', x: 0, y: 1, desc: 'Picks Deluxe Double, 23–25 Dec, and presses Book.' },
     { id: 'res', label: 'Reservation service', sub: 'stateless', kind: 'service', icon: 'building', x: 2, y: 1, desc: 'Validates, reserves inventory and creates the reservation in one transaction.' },
     { id: 'cache', label: 'Availability cache', sub: 'Redis, for search', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Fast, slightly stale counts for search results. Never used to decide a booking.' },
-    { id: 'db', label: 'Inventory DB', sub: 'room_type_inventory', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'One row per (hotel, room type, date) with total and reserved. A CHECK constraint stops overselling.' },
-    { id: 'pay', label: 'Payment service', sub: 'PSP', kind: 'external', icon: 'card', x: 3, y: 2, desc: 'Charges the card for the reservation id.' },
+    { id: 'db', label: 'Inventory DB', sub: 'room_type_inventory', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'One row per (hotel, room type, date) with total and reserved. A CHECK constraint stops overselling.' },
+    { id: 'pay', label: 'Payment service', sub: 'PSP', kind: 'external', icon: 'card', x: 4, y: 1, desc: 'Charges the card for the reservation id.' },
     { id: 'timer', label: 'Expiry job', sub: 'unpaid holds', kind: 'worker', icon: 'clock', x: 2, y: 2, desc: 'Releases inventory for reservations still PENDING after 15 minutes.' },
-    { id: 'mail', label: 'Confirmation', sub: 'email', kind: 'service', icon: 'mail', x: 4, y: 0, desc: 'Sends the booking confirmation once payment succeeds.' }
+    { id: 'mail', label: 'Confirmation', sub: 'email', kind: 'service', icon: 'mail', x: 3, y: 0, desc: 'Sends the booking confirmation once payment succeeds.' }
   ],
   pseudo: `
 POST /reservations  Idempotency-Key: r_7f3c

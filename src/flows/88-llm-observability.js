@@ -12,10 +12,10 @@ flow({
   nodes: [
     { id: 'user', label: 'User', sub: 'support chat', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Sends a message; gets a slow answer.' },
     { id: 'agent', label: 'Agent service', sub: 'OTel SDK', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Instrumented: every LLM call and tool call is wrapped in a span.' },
-    { id: 'llm', label: 'LLM provider', sub: 'chat API', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Returns usage (tokens) with each response.' },
-    { id: 'tool', label: 'Tool: order API', sub: 'internal', kind: 'external', icon: 'api', x: 2, y: 2, desc: 'An internal API called by the agent.' },
-    { id: 'col', label: 'OTel Collector', sub: 'batch, redact, sample', kind: 'worker', icon: 'filter', x: 2, y: 1, desc: 'Receives spans over OTLP, removes sensitive attributes, samples, forwards.' },
-    { id: 'ui', label: 'Trace backend', sub: 'Jaeger / Langfuse', kind: 'db', icon: 'chart', x: 3, y: 1, desc: 'Stores traces, shows the span tree and dashboards.' }
+    { id: 'llm', label: 'LLM provider', sub: 'chat API', kind: 'ai', icon: 'brain', x: 2, y: 0, desc: 'Returns usage (tokens) with each response.' },
+    { id: 'tool', label: 'Tool: order API', sub: 'internal', kind: 'external', icon: 'api', x: 3, y: 1, desc: 'An internal API called by the agent.' },
+    { id: 'col', label: 'OTel Collector', sub: 'batch, redact, sample', kind: 'worker', icon: 'filter', x: 1, y: 2, desc: 'Receives spans over OTLP, removes sensitive attributes, samples, forwards.' },
+    { id: 'ui', label: 'Trace backend', sub: 'Jaeger / Langfuse', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'Stores traces, shows the span tree and dashboards.' }
   ],
   pseudo: `
 with tracer.start_as_current_span("invoke_agent support") as root:

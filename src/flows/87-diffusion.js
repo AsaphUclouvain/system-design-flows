@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'prompt', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Types a prompt.' },
+    { id: 'user', label: 'User', sub: 'prompt', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Types a prompt.' },
     { id: 'api', label: 'Image API', sub: 'queue + policy', kind: 'service', icon: 'api', x: 1, y: 1, desc: 'Checks the prompt against policy, queues the job on a GPU worker.' },
     { id: 'te', label: 'Text encoder', sub: 'CLIP / T5', kind: 'ai', icon: 'doc', x: 1, y: 0, desc: 'Turns the prompt into embeddings the denoiser can condition on.' },
     { id: 'unet', label: 'Denoiser', sub: 'U-Net / DiT', kind: 'ai', icon: 'gpu', x: 2, y: 0, desc: 'Predicts the noise in the current latent, given the step number and the text embeddings.' },
-    { id: 'vae', label: 'VAE decoder', sub: 'latent → pixels', kind: 'worker', icon: 'layers', x: 3, y: 1, desc: 'Expands the small latent (e.g. 128×128×4) into the full-resolution image.' },
-    { id: 'safe', label: 'Safety + provenance', sub: 'classifier, C2PA', kind: 'edge', icon: 'shield', x: 2, y: 2, desc: 'Checks the output image and attaches content credentials saying it was AI-generated.' }
+    { id: 'vae', label: 'VAE decoder', sub: 'latent → pixels', kind: 'worker', icon: 'layers', x: 3, y: 0, desc: 'Expands the small latent (e.g. 128×128×4) into the full-resolution image.' },
+    { id: 'safe', label: 'Safety + provenance', sub: 'classifier, C2PA', kind: 'edge', icon: 'shield', x: 3, y: 2, desc: 'Checks the output image and attaches content credentials saying it was AI-generated.' }
   ],
   pseudo: `
 cond = text_encoder(prompt); uncond = text_encoder("")

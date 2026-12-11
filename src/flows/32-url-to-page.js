@@ -11,12 +11,12 @@ flow({
   grid: { cols: 5, rows: 3 },
   nodes: [
     { id: 'browser', label: 'Browser', sub: 'renderer + network', kind: 'client', icon: 'browser', x: 0, y: 1, desc: 'Parses the URL, resolves the name, opens a secure connection, sends the request, and turns the response into pixels.' },
-    { id: 'dns', label: 'DNS', sub: 'resolver', kind: 'edge', icon: 'globe', x: 0, y: 0, desc: 'Turns madgate.app into the IP of the nearest CDN edge (see the DNS flow).' },
+    { id: 'dns', label: 'DNS', sub: 'resolver', kind: 'edge', icon: 'globe', x: 1, y: 0, desc: 'Turns madgate.app into the IP of the nearest CDN edge (see the DNS flow).' },
     { id: 'cdn', label: 'CDN edge', sub: 'Brussels PoP', kind: 'edge', icon: 'cloud', x: 1, y: 1, desc: 'A cache close to the user. Terminates TLS and answers cached responses without contacting the origin.' },
-    { id: 'proxy', label: 'Reverse proxy', sub: 'nginx / load balancer', kind: 'edge', icon: 'split', x: 2, y: 1, desc: 'Entry point of the origin. Routes /api/* to FastAPI and pages to Next.js, and spreads load over instances.' },
-    { id: 'next', label: 'Next.js server', sub: 'server-side render', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Renders the page\'s HTML on the server, fetching the data it needs from the API.' },
-    { id: 'api', label: 'FastAPI', sub: '/api/series/{slug}', kind: 'service', icon: 'api', x: 4, y: 1, desc: 'Business logic. Reads the series and its first chapter range from PostgreSQL.' },
-    { id: 'db', label: 'PostgreSQL', sub: 'series, chapters', kind: 'db', icon: 'db', x: 4, y: 2, desc: 'Source of truth for series metadata.' }
+    { id: 'proxy', label: 'Reverse proxy', sub: 'nginx / load balancer', kind: 'edge', icon: 'split', x: 2, y: 2, desc: 'Entry point of the origin. Routes /api/* to FastAPI and pages to Next.js, and spreads load over instances.' },
+    { id: 'next', label: 'Next.js server', sub: 'server-side render', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Renders the page\'s HTML on the server, fetching the data it needs from the API.' },
+    { id: 'api', label: 'FastAPI', sub: '/api/series/{slug}', kind: 'service', icon: 'api', x: 3, y: 1, desc: 'Business logic. Reads the series and its first chapter range from PostgreSQL.' },
+    { id: 'db', label: 'PostgreSQL', sub: 'series, chapters', kind: 'db', icon: 'db', x: 4, y: 1, desc: 'Source of truth for series metadata.' }
   ],
   pseudo: `
 url = parse("https://madgate.app/series/static-bloom")

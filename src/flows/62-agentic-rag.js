@@ -13,9 +13,9 @@ flow({
     { id: 'user', label: 'User', sub: 'support chat', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks a question that may be ambiguous or need several sources.' },
     { id: 'agent', label: 'RAG agent', sub: 'LLM + state machine', kind: 'ai', icon: 'robot', x: 1, y: 1, desc: 'An LLM with tools, run inside a small graph of states (route, retrieve, grade, rewrite, generate). The graph caps the number of loops.' },
     { id: 'docs', label: 'Docs vector index', sub: 'product manuals', kind: 'db', icon: 'vector', x: 2, y: 0, desc: 'The standard RAG index from the RAG flow.' },
-    { id: 'sql', label: 'Orders DB', sub: 'read-only SQL tool', kind: 'db', icon: 'db', x: 3, y: 0, desc: 'Structured data the agent can query through a restricted tool.' },
-    { id: 'grader', label: 'Relevance grader', sub: 'small LLM / classifier', kind: 'ai', icon: 'check', x: 2, y: 2, desc: 'Judges each retrieved chunk: does it actually answer the question? Corrective RAG calls this a retrieval evaluator.' },
-    { id: 'web', label: 'Web search API', sub: 'fallback source', kind: 'external', icon: 'globe', x: 3, y: 2, desc: 'Used when internal sources do not have a good answer.' }
+    { id: 'sql', label: 'Orders DB', sub: 'read-only SQL tool', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'Structured data the agent can query through a restricted tool.' },
+    { id: 'grader', label: 'Relevance grader', sub: 'small LLM / classifier', kind: 'ai', icon: 'check', x: 1, y: 2, desc: 'Judges each retrieved chunk: does it actually answer the question? Corrective RAG calls this a retrieval evaluator.' },
+    { id: 'web', label: 'Web search API', sub: 'fallback source', kind: 'external', icon: 'globe', x: 2, y: 2, desc: 'Used when internal sources do not have a good answer.' }
   ],
   pseudo: `
 def agentic_rag(q, max_rounds=3):

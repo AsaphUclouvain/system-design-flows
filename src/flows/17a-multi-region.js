@@ -23,16 +23,18 @@ flow({
     { label: 'Write share', value: '≈ 5%', note: 'Of all requests. Reads dominate, which is why local read replicas pay off.' }
   ],
   grid: { cols: 4, rows: 3 },
+  // placed by hand: Brussels user and global DNS on top, US region in the middle row, EU region below; no wires cross
+  layoutLocked: true,
   nodes: [
     { id: 'eu_user', label: 'User in Brussels', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Routed to Frankfurt.' },
-    { id: 'us_user', label: 'User in Boston', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Routed to Virginia.' },
-    { id: 'dns', label: 'Global DNS', sub: 'latency routing', kind: 'edge', icon: 'globe', x: 0, y: 1, desc: 'Answers with the nearest healthy region; health checks remove a failed region.' },
-    { id: 'eu_app', label: 'EU app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 0, desc: 'Full application stack in Frankfurt.' },
-    { id: 'us_app', label: 'US app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 2, desc: 'Full application stack in Virginia; sends writes to the primary.' },
-    { id: 'eu_db', label: 'EU primary', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Accepts all writes. Has a synchronous standby in another Frankfurt zone.' },
-    { id: 'us_db', label: 'US replica', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Streams WAL asynchronously from Frankfurt; serves US reads; can be promoted.' },
+    { id: 'us_user', label: 'User in Boston', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Routed to Virginia.' },
+    { id: 'dns', label: 'Global DNS', sub: 'latency routing', kind: 'edge', icon: 'globe', x: 3, y: 0, desc: 'Answers with the nearest healthy region; health checks remove a failed region.' },
+    { id: 'eu_app', label: 'EU app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 2, desc: 'Full application stack in Frankfurt.' },
+    { id: 'us_app', label: 'US app', sub: 'Next.js + FastAPI', kind: 'service', x: 1, y: 1, desc: 'Full application stack in Virginia; sends writes to the primary.' },
+    { id: 'eu_db', label: 'EU primary', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Accepts all writes. Has a synchronous standby in another Frankfurt zone.' },
+    { id: 'us_db', label: 'US replica', sub: 'PostgreSQL', kind: 'db', x: 2, y: 1, desc: 'Streams WAL asynchronously from Frankfurt; serves US reads; can be promoted.' },
     { id: 'ctl', label: 'Failover controller', sub: 'runbook automation', kind: 'worker', icon: 'shield', x: 3, y: 1, desc: 'Detects a regional outage, fences the old primary, promotes the replica and flips routing.' },
-    { id: 's3', label: 'Object storage', sub: 'S3, replicated', kind: 'storage', x: 3, y: 0, desc: 'Images and files, replicated to the other region in the background.' }
+    { id: 's3', label: 'Object storage', sub: 'S3, replicated', kind: 'storage', x: 0, y: 2, desc: 'Images and files, replicated to the other region in the background.' }
   ],
   steps: [
     {

@@ -22,17 +22,17 @@ flow({
     { label: 'Hot set size', value: '≈ 2 GB', note: '500k products × ~4 KB JSON; fits in a 3-shard Redis Cluster with room to spare.' },
     { label: 'Hottest key', value: '≈ 6,000 / s', note: 'One product on the home page. That is why a small in-process L1 cache sits in front of Redis.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'web', label: 'Product page', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Server component that renders the product page and calls the API.' },
-    { id: 'api', label: 'Catalog API', sub: 'FastAPI pods', kind: 'service', x: 1, y: 0, desc: 'Implements cache-aside: L1 in memory, then Redis, then the database.' },
-    { id: 'l1', label: 'L1 cache', sub: 'in-process LRU', kind: 'cache', x: 1, y: 1, desc: 'A few thousand entries per pod with a 5 s TTL. Absorbs hot keys without a network hop.' },
-    { id: 'redis', label: 'Redis Cluster', sub: '3 shards × 2', kind: 'cache', x: 2, y: 0, desc: '16,384 hash slots split across 3 primaries, each with a replica. Keys are product JSON with a TTL.' },
-    { id: 'replica', label: 'Read replica', sub: 'PostgreSQL', kind: 'db', x: 3, y: 0, desc: 'Serves cache misses so the primary only handles writes.' },
+    { id: 'web', label: 'Product page', sub: 'Next.js', kind: 'client', icon: 'phone', x: 2, y: 0, desc: 'Server component that renders the product page and calls the API.' },
+    { id: 'api', label: 'Catalog API', sub: 'FastAPI pods', kind: 'service', x: 3, y: 1, desc: 'Implements cache-aside: L1 in memory, then Redis, then the database.' },
+    { id: 'l1', label: 'L1 cache', sub: 'in-process LRU', kind: 'cache', x: 4, y: 1, desc: 'A few thousand entries per pod with a 5 s TTL. Absorbs hot keys without a network hop.' },
+    { id: 'redis', label: 'Redis Cluster', sub: '3 shards × 2', kind: 'cache', x: 3, y: 2, desc: '16,384 hash slots split across 3 primaries, each with a replica. Keys are product JSON with a TTL.' },
+    { id: 'replica', label: 'Read replica', sub: 'PostgreSQL', kind: 'db', x: 4, y: 0, desc: 'Serves cache misses so the primary only handles writes.' },
     { id: 'admin', label: 'Admin console', sub: 'Next.js', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Where the merchandising team changes prices.' },
-    { id: 'primary', label: 'Primary DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Source of truth for products. Writes go here.' },
-    { id: 'cdc', label: 'Invalidator', sub: 'CDC consumer', kind: 'worker', x: 3, y: 2, desc: 'Reads the database change stream and deletes the matching cache keys, then tells every pod to drop its L1 copy.' },
-    { id: 'bus', label: 'Pub/Sub channel', sub: 'Redis', kind: 'queue', x: 3, y: 1, desc: 'Broadcasts "drop key X" to all API pods so their L1 caches stay in step.' }
+    { id: 'primary', label: 'Primary DB', sub: 'PostgreSQL', kind: 'db', x: 1, y: 2, desc: 'Source of truth for products. Writes go here.' },
+    { id: 'cdc', label: 'Invalidator', sub: 'CDC consumer', kind: 'worker', x: 2, y: 2, desc: 'Reads the database change stream and deletes the matching cache keys, then tells every pod to drop its L1 copy.' },
+    { id: 'bus', label: 'Pub/Sub channel', sub: 'Redis', kind: 'queue', x: 2, y: 1, desc: 'Broadcasts "drop key X" to all API pods so their L1 caches stay in step.' }
   ],
   steps: [
     {

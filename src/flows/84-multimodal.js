@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'phone photo', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Uploads a 4032×3024 photo with a question.' },
+    { id: 'user', label: 'User', sub: 'phone photo', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Uploads a 4032×3024 photo with a question.' },
     { id: 'api', label: 'API server', sub: 'preprocessing', kind: 'service', icon: 'api', x: 1, y: 1, desc: 'Validates, resizes and cuts the image into tiles according to the detail setting.' },
-    { id: 'enc', label: 'Vision encoder', sub: 'ViT, CLIP-style', kind: 'ai', icon: 'search', x: 2, y: 0, desc: 'Splits each tile into patches (e.g. 14×14 px) and outputs one vector per patch. Pretrained to match images with captions.' },
-    { id: 'proj', label: 'Projector', sub: 'MLP', kind: 'worker', icon: 'split', x: 2, y: 1, desc: 'A small trained network that maps vision vectors into the LLM\'s token-embedding space.' },
-    { id: 'llm', label: 'LLM', sub: 'decoder', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Reads the image tokens and text tokens in one sequence and generates text.' },
-    { id: 'meter', label: 'Usage meter', sub: 'billing', kind: 'db', icon: 'chart', x: 1, y: 2, desc: 'Counts image tokens like text tokens.' }
+    { id: 'enc', label: 'Vision encoder', sub: 'ViT, CLIP-style', kind: 'ai', icon: 'search', x: 2, y: 1, desc: 'Splits each tile into patches (e.g. 14×14 px) and outputs one vector per patch. Pretrained to match images with captions.' },
+    { id: 'proj', label: 'Projector', sub: 'MLP', kind: 'worker', icon: 'split', x: 3, y: 1, desc: 'A small trained network that maps vision vectors into the LLM\'s token-embedding space.' },
+    { id: 'llm', label: 'LLM', sub: 'decoder', kind: 'ai', icon: 'brain', x: 3, y: 0, desc: 'Reads the image tokens and text tokens in one sequence and generates text.' },
+    { id: 'meter', label: 'Usage meter', sub: 'billing', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'Counts image tokens like text tokens.' }
   ],
   pseudo: `
 img = resize(upload, max_side=2048); img = fit_short_side(img, 768)

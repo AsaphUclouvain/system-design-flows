@@ -24,15 +24,15 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Auth API', sub: 'FastAPI', kind: 'service', icon: 'key', x: 0, y: 0, desc: 'Creates the reset token and asks for the email to be sent.' },
-    { id: 'q', label: 'Email queue', sub: 'priority lanes', kind: 'queue', x: 1, y: 0, desc: 'Separate lanes for transactional and bulk mail.' },
-    { id: 'render', label: 'Email worker', sub: 'templates + checks', kind: 'worker', icon: 'mail', x: 1, y: 1, desc: 'Checks suppression, renders the template, builds the MIME message.' },
-    { id: 'supp', label: 'Suppression list', sub: 'PostgreSQL', kind: 'db', icon: 'shield', x: 0, y: 2, desc: 'Addresses that must not receive mail.' },
-    { id: 'mta', label: 'Sending MTA', sub: 'Postfix / SES', kind: 'service', icon: 'server', x: 2, y: 0, desc: 'Signs with DKIM, queues per destination domain and talks SMTP.' },
-    { id: 'dns', label: 'DNS', sub: 'MX, SPF, DKIM', kind: 'external', icon: 'dns', x: 2, y: 2, desc: 'Where receivers look up your SPF, DKIM key and DMARC policy, and where you look up their MX.' },
-    { id: 'gmail', label: 'Receiving server', sub: 'gmail-smtp-in', kind: 'external', icon: 'mail', x: 3, y: 0, desc: 'Gmail\'s inbound mail servers.' },
-    { id: 'events', label: 'Feedback handler', sub: 'webhooks', kind: 'worker', icon: 'bell', x: 3, y: 2, desc: 'Processes delivery, bounce and complaint events.' },
-    { id: 'log', label: 'Message log', sub: 'PostgreSQL', kind: 'db', x: 1, y: 2, desc: 'Status history of every message.' }
+    { id: 'app', label: 'Auth API', sub: 'FastAPI', kind: 'service', icon: 'key', x: 0, y: 2, desc: 'Creates the reset token and asks for the email to be sent.' },
+    { id: 'q', label: 'Email queue', sub: 'priority lanes', kind: 'queue', x: 1, y: 2, desc: 'Separate lanes for transactional and bulk mail.' },
+    { id: 'render', label: 'Email worker', sub: 'templates + checks', kind: 'worker', icon: 'mail', x: 2, y: 2, desc: 'Checks suppression, renders the template, builds the MIME message.' },
+    { id: 'supp', label: 'Suppression list', sub: 'PostgreSQL', kind: 'db', icon: 'shield', x: 3, y: 2, desc: 'Addresses that must not receive mail.' },
+    { id: 'mta', label: 'Sending MTA', sub: 'Postfix / SES', kind: 'service', icon: 'server', x: 1, y: 1, desc: 'Signs with DKIM, queues per destination domain and talks SMTP.' },
+    { id: 'dns', label: 'DNS', sub: 'MX, SPF, DKIM', kind: 'external', icon: 'dns', x: 2, y: 0, desc: 'Where receivers look up your SPF, DKIM key and DMARC policy, and where you look up their MX.' },
+    { id: 'gmail', label: 'Receiving server', sub: 'gmail-smtp-in', kind: 'external', icon: 'mail', x: 1, y: 0, desc: 'Gmail\'s inbound mail servers.' },
+    { id: 'events', label: 'Feedback handler', sub: 'webhooks', kind: 'worker', icon: 'bell', x: 2, y: 1, desc: 'Processes delivery, bounce and complaint events.' },
+    { id: 'log', label: 'Message log', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Status history of every message.' }
   ],
   steps: [
     {

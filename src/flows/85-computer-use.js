@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'gives the task', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks for a task and steps in when needed.' },
+    { id: 'user', label: 'User', sub: 'gives the task', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Asks for a task and steps in when needed.' },
     { id: 'loop', label: 'Agent loop', sub: 'your app', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Sends screenshots to the model, executes the actions it returns inside the VM, repeats.' },
-    { id: 'llm', label: 'Vision LLM', sub: 'computer-use tools', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Sees the screenshot and replies with tool calls such as left_click at [x, y] or type "text".' },
+    { id: 'llm', label: 'Vision LLM', sub: 'computer-use tools', kind: 'ai', icon: 'brain', x: 2, y: 0, desc: 'Sees the screenshot and replies with tool calls such as left_click at [x, y] or type "text".' },
     { id: 'vm', label: 'Sandbox VM', sub: 'Xvfb + browser', kind: 'worker', icon: 'box', x: 2, y: 1, desc: 'A virtual X11 display, a window manager and apps. Executes clicks and keystrokes; captures screenshots.' },
     { id: 'site', label: 'Website', sub: 'untrusted content', kind: 'external', icon: 'globe', x: 3, y: 1, desc: 'The page being operated. Its text could contain instructions aimed at the agent.' },
-    { id: 'guard', label: 'Action policy', sub: 'allowlist + pauses', kind: 'edge', icon: 'shield', x: 2, y: 2, desc: 'Blocks domains outside an allowlist and pauses for the human on payments, logins and irreversible actions.' }
+    { id: 'guard', label: 'Action policy', sub: 'allowlist + pauses', kind: 'edge', icon: 'shield', x: 3, y: 2, desc: 'Blocks domains outside an allowlist and pauses for the human on payments, logins and irreversible actions.' }
   ],
   pseudo: `
 messages = [task]

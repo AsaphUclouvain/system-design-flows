@@ -24,14 +24,14 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'game', label: 'Game client', sub: 'match ends', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Shows the result screen and the new rank.' },
+    { id: 'game', label: 'Game client', sub: 'match ends', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Shows the result screen and the new rank.' },
     { id: 'match', label: 'Match server', sub: 'authoritative', kind: 'service', icon: 'server', x: 0, y: 2, desc: 'Ran the match and knows the real result; signs it.' },
     { id: 'api', label: 'Leaderboard API', sub: 'FastAPI', kind: 'service', icon: 'trophy', x: 1, y: 1, desc: 'Validates results, updates boards, answers rank queries.' },
     { id: 'db', label: 'Scores DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Every accepted match result; the source of truth.' },
-    { id: 'redis', label: 'Boards', sub: 'Redis sorted sets', kind: 'cache', x: 2, y: 0, desc: 'One sorted set per board: member = player id, score = points.' },
-    { id: 'web', label: 'Leaderboard page', sub: 'Next.js', kind: 'client', icon: 'chart', x: 3, y: 0, desc: 'Public top-100 page, revalidated every few seconds.' },
-    { id: 'cron', label: 'Season job', sub: 'weekly', kind: 'worker', icon: 'clock', x: 3, y: 2, desc: 'Closes the weekly board, archives it and hands out rewards.' },
-    { id: 'archive', label: 'Season archive', sub: 'S3 + DB', kind: 'storage', x: 3, y: 1, desc: 'Final standings of past seasons.' }
+    { id: 'redis', label: 'Boards', sub: 'Redis sorted sets', kind: 'cache', x: 2, y: 1, desc: 'One sorted set per board: member = player id, score = points.' },
+    { id: 'web', label: 'Leaderboard page', sub: 'Next.js', kind: 'client', icon: 'chart', x: 0, y: 0, desc: 'Public top-100 page, revalidated every few seconds.' },
+    { id: 'cron', label: 'Season job', sub: 'weekly', kind: 'worker', icon: 'clock', x: 2, y: 0, desc: 'Closes the weekly board, archives it and hands out rewards.' },
+    { id: 'archive', label: 'Season archive', sub: 'S3 + DB', kind: 'storage', x: 3, y: 0, desc: 'Final standings of past seasons.' }
   ],
   steps: [
     {

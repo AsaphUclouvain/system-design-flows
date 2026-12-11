@@ -11,12 +11,12 @@ flow({
   grid: { cols: 5, rows: 3 },
   nodes: [
     { id: 'client', label: 'Client', sub: 'SET config=v2', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Sends commands to the leader; followers redirect it there.' },
-    { id: 's1', label: 'S1', sub: 'leader, term 4', kind: 'service', icon: 'flag', x: 2, y: 1, desc: 'Accepts commands, appends them to its log, sends AppendEntries to followers, also as heartbeats.' },
-    { id: 's2', label: 'S2', sub: 'follower', kind: 'service', icon: 'server', x: 1, y: 0, desc: 'Appends entries from the leader if its log matches at the previous index.' },
-    { id: 's3', label: 'S3', sub: 'follower', kind: 'service', icon: 'server', x: 3, y: 0, desc: 'Follower. Its election timer resets on every heartbeat.' },
-    { id: 's4', label: 'S4', sub: 'follower', kind: 'service', icon: 'server', x: 1, y: 2, desc: 'Follower.' },
-    { id: 's5', label: 'S5', sub: 'follower', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'Follower.' },
-    { id: 'sm', label: 'State machine', sub: 'key-value store', kind: 'db', icon: 'db', x: 4, y: 1, desc: 'Each server applies committed entries in log order, so all five reach the same state.' }
+    { id: 's1', label: 'S1', sub: 'leader, term 4', kind: 'service', icon: 'flag', x: 1, y: 1, desc: 'Accepts commands, appends them to its log, sends AppendEntries to followers, also as heartbeats.' },
+    { id: 's2', label: 'S2', sub: 'follower', kind: 'service', icon: 'server', x: 2, y: 0, desc: 'Appends entries from the leader if its log matches at the previous index.' },
+    { id: 's3', label: 'S3', sub: 'follower', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Follower. Its election timer resets on every heartbeat.' },
+    { id: 's4', label: 'S4', sub: 'follower', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'Follower.' },
+    { id: 's5', label: 'S5', sub: 'follower', kind: 'service', icon: 'server', x: 4, y: 1, desc: 'Follower.' },
+    { id: 'sm', label: 'State machine', sub: 'key-value store', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'Each server applies committed entries in log order, so all five reach the same state.' }
   ],
   pseudo: `
 leader.on_command(cmd): log.append((term=4, cmd)); send AppendEntries(prevIndex, prevTerm, [entry])

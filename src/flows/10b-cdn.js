@@ -25,13 +25,13 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'browser', label: 'Browser', sub: 'Brussels', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'A visitor opening /shoes/trail and the images on it.' },
-    { id: 'dns', label: 'DNS', sub: 'anycast', kind: 'edge', icon: 'dns', x: 0, y: 1, desc: 'Answers the CDN hostname with an anycast IP that every edge location announces.' },
-    { id: 'edge', label: 'Edge location', sub: 'BRU PoP', kind: 'edge', icon: 'cdn', x: 1, y: 0, desc: 'Terminates TLS, looks up the cache key, serves hits from memory or SSD.' },
+    { id: 'dns', label: 'DNS', sub: 'anycast', kind: 'edge', icon: 'dns', x: 1, y: 0, desc: 'Answers the CDN hostname with an anycast IP that every edge location announces.' },
+    { id: 'edge', label: 'Edge location', sub: 'BRU PoP', kind: 'edge', icon: 'cdn', x: 1, y: 1, desc: 'Terminates TLS, looks up the cache key, serves hits from memory or SSD.' },
     { id: 'edge2', label: 'Edge location', sub: 'AMS PoP', kind: 'edge', icon: 'cdn', x: 1, y: 2, desc: 'Another edge location. Without a shield, it would fetch the same object from the origin again.' },
-    { id: 'shield', label: 'Origin shield', sub: 'FRA tier', kind: 'cache', icon: 'shield', x: 2, y: 1, desc: 'One regional cache that all edges ask before the origin.' },
-    { id: 'origin', label: 'Next.js origin', sub: 'Node servers', kind: 'service', x: 3, y: 0, desc: 'Renders pages and sets Cache-Control and Surrogate-Key headers.' },
+    { id: 'shield', label: 'Origin shield', sub: 'FRA tier', kind: 'cache', icon: 'shield', x: 2, y: 2, desc: 'One regional cache that all edges ask before the origin.' },
+    { id: 'origin', label: 'Next.js origin', sub: 'Node servers', kind: 'service', x: 2, y: 1, desc: 'Renders pages and sets Cache-Control and Surrogate-Key headers.' },
     { id: 'bucket', label: 'Asset bucket', sub: 'S3', kind: 'storage', x: 3, y: 2, desc: 'Build output (/_next/static) and product images, immutable files with a hash in their name.' },
-    { id: 'ci', label: 'Deploy / CMS', sub: 'CI job', kind: 'worker', x: 2, y: 2, desc: 'After a deploy or a content edit, calls the CDN purge API by tag.' }
+    { id: 'ci', label: 'Deploy / CMS', sub: 'CI job', kind: 'worker', x: 0, y: 1, desc: 'After a deploy or a content edit, calls the CDN purge API by tag.' }
   ],
   steps: [
     {

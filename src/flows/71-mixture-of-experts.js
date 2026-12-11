@@ -12,10 +12,10 @@ flow({
   nodes: [
     { id: 'attn', label: 'Attention block', sub: 'shared by all tokens', kind: 'service', icon: 'layers', x: 0, y: 1, desc: 'The usual self-attention. Every token uses it. Its output goes to the MoE block instead of a single feed-forward network.' },
     { id: 'router', label: 'Router', sub: 'linear layer + softmax', kind: 'edge', icon: 'route', x: 1, y: 1, desc: 'A small learned layer that scores every expert for this token and keeps the top 2.' },
-    { id: 'e3', label: 'Expert 3', sub: 'FFN on GPU 1', kind: 'ai', icon: 'cpu', x: 2, y: 0, desc: 'A feed-forward network. Through training, experts tend to specialize, though not in human-readable topics.' },
+    { id: 'e3', label: 'Expert 3', sub: 'FFN on GPU 1', kind: 'ai', icon: 'cpu', x: 2, y: 1, desc: 'A feed-forward network. Through training, experts tend to specialize, though not in human-readable topics.' },
     { id: 'e6', label: 'Expert 6', sub: 'FFN on GPU 3', kind: 'ai', icon: 'cpu', x: 2, y: 2, desc: 'Another feed-forward network, on another GPU.' },
-    { id: 'others', label: 'Experts 1,2,4,5,7,8', sub: 'idle for this token', kind: 'storage', icon: 'box', x: 3, y: 1, desc: 'Their weights exist (and use memory) but do no work for this token.' },
-    { id: 'mix', label: 'Weighted sum', sub: 'combine', kind: 'worker', icon: 'split', x: 1, y: 2, desc: 'Adds the two expert outputs weighted by the router\'s scores and passes the result to the next layer.' }
+    { id: 'others', label: 'Experts 1,2,4,5,7,8', sub: 'idle for this token', kind: 'storage', icon: 'box', x: 3, y: 0, desc: 'Their weights exist (and use memory) but do no work for this token.' },
+    { id: 'mix', label: 'Weighted sum', sub: 'combine', kind: 'worker', icon: 'split', x: 3, y: 1, desc: 'Adds the two expert outputs weighted by the router\'s scores and passes the result to the next layer.' }
   ],
   pseudo: `
 def moe_layer(x):                              # x: one token's hidden state

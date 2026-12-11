@@ -11,11 +11,11 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'eu', label: 'User in Brussels', sub: 'web app', kind: 'client', icon: 'laptop', x: 0, y: 0, desc: 'Routed to the Frankfurt region by GeoDNS.' },
-    { id: 'us', label: 'Teammate in Boston', sub: 'mobile app', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Routed to the Virginia region.' },
+    { id: 'us', label: 'Teammate in Boston', sub: 'mobile app', kind: 'client', icon: 'phone', x: 2, y: 2, desc: 'Routed to the Virginia region.' },
     { id: 'fra', label: 'Leader eu-central', sub: 'Frankfurt, writable', kind: 'db', icon: 'db', x: 1, y: 0, desc: 'Accepts writes for European users and replicates them asynchronously to the other leader.' },
-    { id: 'iad', label: 'Leader us-east', sub: 'Virginia, writable', kind: 'db', icon: 'db', x: 1, y: 2, desc: 'Accepts writes for American users and replicates them to Frankfurt.' },
-    { id: 'link', label: 'Replication link', sub: '~90 ms across the Atlantic', kind: 'queue', icon: 'route', x: 2, y: 1, desc: 'Ships each leader\'s changes to the other, with the version metadata needed to detect conflicts.' },
-    { id: 'resolve', label: 'Conflict resolver', sub: 'runs in both regions', kind: 'worker', icon: 'split', x: 3, y: 1, desc: 'Same rule in every region, so both converge to the same value: e.g. highest timestamp wins, or a field-level merge.' }
+    { id: 'iad', label: 'Leader us-east', sub: 'Virginia, writable', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'Accepts writes for American users and replicates them to Frankfurt.' },
+    { id: 'link', label: 'Replication link', sub: '~90 ms across the Atlantic', kind: 'queue', icon: 'route', x: 2, y: 0, desc: 'Ships each leader\'s changes to the other, with the version metadata needed to detect conflicts.' },
+    { id: 'resolve', label: 'Conflict resolver', sub: 'runs in both regions', kind: 'worker', icon: 'split', x: 2, y: 1, desc: 'Same rule in every region, so both converge to the same value: e.g. highest timestamp wins, or a field-level merge.' }
   ],
   pseudo: `
 def local_write(region, key, change):

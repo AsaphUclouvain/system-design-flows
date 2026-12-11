@@ -13,8 +13,8 @@ flow({
     { id: 'user', label: 'User', sub: 'question', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks a question no single lookup answers.' },
     { id: 'agent', label: 'ReAct loop', sub: 'controller', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Appends Thought, Action and Observation lines to one growing transcript and sends it back to the model each time.' },
     { id: 'llm', label: 'LLM', sub: 'writes thoughts + actions', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Generates the next Thought and Action given the transcript so far.' },
-    { id: 'search', label: 'search[]', sub: 'Wikipedia-style API', kind: 'external', icon: 'search', x: 3, y: 0, desc: 'Returns the first paragraph of the best matching page, or similar titles if there is no exact match.' },
-    { id: 'calc', label: 'calculate[]', sub: 'Python sandbox', kind: 'worker', icon: 'cpu', x: 3, y: 2, desc: 'Evaluates arithmetic exactly, because models make arithmetic slips.' },
+    { id: 'search', label: 'search[]', sub: 'Wikipedia-style API', kind: 'external', icon: 'search', x: 2, y: 0, desc: 'Returns the first paragraph of the best matching page, or similar titles if there is no exact match.' },
+    { id: 'calc', label: 'calculate[]', sub: 'Python sandbox', kind: 'worker', icon: 'cpu', x: 3, y: 1, desc: 'Evaluates arithmetic exactly, because models make arithmetic slips.' },
     { id: 'mem', label: 'Reflection notes', sub: 'Reflexion memory', kind: 'cache', icon: 'doc', x: 2, y: 2, desc: 'Short lessons the agent writes after a failed attempt, given to the next attempt.' }
   ],
   pseudo: `

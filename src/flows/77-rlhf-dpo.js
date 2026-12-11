@@ -8,14 +8,14 @@ flow({
     functional: ['Turn a pretrained model into an assistant that follows instructions helpfully and harmlessly.'],
     nonFunctional: ['Do not drift so far from the base model that fluency or knowledge degrade.', 'Training stable enough to reproduce.']
   },
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
     { id: 'lab', label: 'Labelers', sub: 'write + compare', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Write ideal answers to prompts, and pick the better of two model answers.' },
-    { id: 'sft', label: 'SFT model', sub: 'policy start', kind: 'ai', icon: 'brain', x: 1, y: 1, desc: 'The pretrained model fine-tuned on demonstrations. It also generates the answer pairs labelers compare.' },
+    { id: 'sft', label: 'SFT model', sub: 'policy start', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'The pretrained model fine-tuned on demonstrations. It also generates the answer pairs labelers compare.' },
     { id: 'pairs', label: 'Preference data', sub: 'prompt, chosen, rejected', kind: 'db', icon: 'vote', x: 1, y: 2, desc: 'Hundreds of thousands of comparisons.' },
-    { id: 'rm', label: 'Reward model', sub: 'scores an answer', kind: 'ai', icon: 'gauge', x: 2, y: 0, desc: 'A model trained to give the chosen answer a higher score than the rejected one.' },
+    { id: 'rm', label: 'Reward model', sub: 'scores an answer', kind: 'ai', icon: 'gauge', x: 2, y: 2, desc: 'A model trained to give the chosen answer a higher score than the rejected one.' },
     { id: 'ppo', label: 'PPO trainer', sub: 'RL loop', kind: 'worker', icon: 'cpu', x: 3, y: 1, desc: 'Samples answers from the policy, scores them with the reward model minus a KL penalty, and updates the policy.' },
-    { id: 'dpo', label: 'DPO trainer', sub: 'no RM, no sampling', kind: 'worker', icon: 'split', x: 2, y: 2, desc: 'Updates the policy directly from preference pairs, comparing its likelihoods to a frozen reference copy.' }
+    { id: 'dpo', label: 'DPO trainer', sub: 'no RM, no sampling', kind: 'worker', icon: 'split', x: 2, y: 3, desc: 'Updates the policy directly from preference pairs, comparing its likelihoods to a frozen reference copy.' }
   ],
   pseudo: `
 sft = finetune(pretrained, demonstrations)          # step 1

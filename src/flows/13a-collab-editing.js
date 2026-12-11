@@ -24,13 +24,13 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'ana', label: 'Ana\'s editor', sub: 'Next.js + Yjs', kind: 'client', icon: 'pen', x: 0, y: 0, desc: 'Rich-text editor (TipTap/ProseMirror) bound to a Yjs document.' },
+    { id: 'ana', label: 'Ana\'s editor', sub: 'Next.js + Yjs', kind: 'client', icon: 'pen', x: 0, y: 1, desc: 'Rich-text editor (TipTap/ProseMirror) bound to a Yjs document.' },
     { id: 'ben', label: 'Ben\'s editor', sub: 'on a train', kind: 'client', icon: 'pen', x: 0, y: 2, desc: 'Same document; keeps editing while offline, stored in IndexedDB.' },
     { id: 'gw', label: 'Sync gateway', sub: 'WebSocket', kind: 'edge', icon: 'plug', x: 1, y: 1, desc: 'Authenticates and routes each document to the server node that owns its room.' },
     { id: 'room', label: 'Doc room', sub: 'FastAPI node', kind: 'service', x: 2, y: 1, desc: 'Holds the live Yjs document in memory, merges and rebroadcasts updates.' },
     { id: 'redis', label: 'Room directory', sub: 'Redis', kind: 'cache', x: 2, y: 0, desc: 'Which node owns which document room, with a lease.' },
     { id: 'log', label: 'Update log', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Every update appended durably before it is acknowledged.' },
-    { id: 'snap', label: 'Snapshots', sub: 'S3', kind: 'storage', x: 3, y: 2, desc: 'Compacted document state every 500 updates; version history points here.' },
+    { id: 'snap', label: 'Snapshots', sub: 'S3', kind: 'storage', x: 1, y: 2, desc: 'Compacted document state every 500 updates; version history points here.' },
     { id: 'compactor', label: 'Compactor', sub: 'worker', kind: 'worker', x: 2, y: 2, desc: 'Merges the update log into a snapshot and trims old updates.' }
   ],
   steps: [

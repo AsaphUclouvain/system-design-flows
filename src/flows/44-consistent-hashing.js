@@ -14,13 +14,13 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Web server', sub: 'cache client', kind: 'client', icon: 'server', x: 0, y: 1, desc: 'Needs the cached value for a key and must know which cache server holds it.' },
-    { id: 'ring', label: 'Hash ring', sub: '0 … 2³²−1', kind: 'cache', icon: 'ring', x: 1, y: 1, desc: 'Keys and servers hashed into the same space, joined end to end. A key belongs to the first server clockwise from it.' },
-    { id: 's1', label: 'cache-1', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 2, y: 0, desc: 'Owns the ring ranges ending at its virtual nodes.' },
-    { id: 's2', label: 'cache-2', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 3, y: 0, desc: 'Another cache server.' },
-    { id: 's4', label: 'cache-4', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 3, y: 2, desc: 'Another cache server.' },
-    { id: 's5', label: 'cache-5 (new)', sub: 'joins at 14:00', kind: 'cache', icon: 'cache', x: 2, y: 2, desc: 'Added during a traffic spike. Takes over some ranges from its clockwise neighbours only.' },
-    { id: 'db', label: 'Database', sub: 'source of truth', kind: 'db', icon: 'db', x: 1, y: 2, desc: 'Every cache miss lands here. A mass remap would turn into a wave of misses.' }
+    { id: 'app', label: 'Web server', sub: 'cache client', kind: 'client', icon: 'server', x: 2, y: 2, desc: 'Needs the cached value for a key and must know which cache server holds it.' },
+    { id: 'ring', label: 'Hash ring', sub: '0 … 2³²−1', kind: 'cache', icon: 'ring', x: 2, y: 1, desc: 'Keys and servers hashed into the same space, joined end to end. A key belongs to the first server clockwise from it.' },
+    { id: 's1', label: 'cache-1', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 0, y: 0, desc: 'Owns the ring ranges ending at its virtual nodes.' },
+    { id: 's2', label: 'cache-2', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 3, y: 1, desc: 'Another cache server.' },
+    { id: 's4', label: 'cache-4', sub: '3 virtual nodes', kind: 'cache', icon: 'cache', x: 1, y: 1, desc: 'Another cache server.' },
+    { id: 's5', label: 'cache-5 (new)', sub: 'joins at 14:00', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Added during a traffic spike. Takes over some ranges from its clockwise neighbours only.' },
+    { id: 'db', label: 'Database', sub: 'source of truth', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'Every cache miss lands here. A mass remap would turn into a wave of misses.' }
   ],
   pseudo: `
 ring = SortedMap()                               # position -> server

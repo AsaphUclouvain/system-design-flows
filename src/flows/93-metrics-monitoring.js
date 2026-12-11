@@ -11,14 +11,14 @@ flow({
   estimates: ['Illustrative: 5 000 hosts × 1 000 series × 1 sample / 15 s ≈ 333 k samples/s.'],
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'svc', label: 'Checkout service', sub: '/metrics endpoint', kind: 'service', icon: 'server', x: 0, y: 1, desc: 'Keeps counters and histograms in memory and prints them as text on GET /metrics.' },
+    { id: 'svc', label: 'Checkout service', sub: '/metrics endpoint', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Keeps counters and histograms in memory and prints them as text on GET /metrics.' },
     { id: 'disc', label: 'Service discovery', sub: 'Kubernetes / Consul', kind: 'service', icon: 'search', x: 1, y: 0, desc: 'Tells the collector which targets exist right now.' },
     { id: 'prom', label: 'Collector', sub: 'Prometheus server', kind: 'worker', icon: 'pulse', x: 1, y: 1, desc: 'Scrapes targets on a schedule, writes samples, evaluates rules.' },
-    { id: 'tsdb', label: 'Time-series DB', sub: 'WAL + blocks', kind: 'db', icon: 'chart', x: 2, y: 1, desc: 'Recent samples in memory and a write-ahead log; every 2 hours they are compacted into an immutable block on disk.' },
+    { id: 'tsdb', label: 'Time-series DB', sub: 'WAL + blocks', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'Recent samples in memory and a write-ahead log; every 2 hours they are compacted into an immutable block on disk.' },
     { id: 'long', label: 'Long-term store', sub: 'object storage', kind: 'storage', icon: 'storage', x: 3, y: 2, desc: 'Old blocks uploaded to cheap object storage and downsampled (e.g. Thanos).' },
-    { id: 'alert', label: 'Alertmanager', sub: 'group, dedupe, route', kind: 'service', icon: 'bell', x: 3, y: 0, desc: 'Groups related alerts, removes duplicates, applies silences, routes to the right receiver.' },
+    { id: 'alert', label: 'Alertmanager', sub: 'group, dedupe, route', kind: 'service', icon: 'bell', x: 2, y: 0, desc: 'Groups related alerts, removes duplicates, applies silences, routes to the right receiver.' },
     { id: 'oncall', label: 'On-call engineer', sub: 'pager / Slack', kind: 'client', icon: 'phone', x: 4, y: 0, desc: 'Gets one page for the incident, not 200.' },
-    { id: 'dash', label: 'Dashboard', sub: 'Grafana', kind: 'client', icon: 'laptop', x: 2, y: 2, desc: 'Runs queries like rate() and histogram_quantile() over a time range.' }
+    { id: 'dash', label: 'Dashboard', sub: 'Grafana', kind: 'client', icon: 'laptop', x: 0, y: 2, desc: 'Runs queries like rate() and histogram_quantile() over a time range.' }
   ],
   pseudo: `
 targets = discovery.list(job="checkout")

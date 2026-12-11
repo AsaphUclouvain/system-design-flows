@@ -14,8 +14,8 @@ flow({
     { id: 'ex', label: 'Extraction LLM', sub: 'indexing', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Reads each chunk and outputs entities (people, products, issues) and relationships with short descriptions.' },
     { id: 'kg', label: 'Knowledge graph', sub: 'nodes + edges', kind: 'db', icon: 'tree', x: 2, y: 0, desc: 'Merged entities and relationships across all chunks, each linked back to its source chunks.' },
     { id: 'comm', label: 'Communities', sub: 'Leiden, hierarchical', kind: 'worker', icon: 'layers', x: 3, y: 1, desc: 'Clusters of densely connected entities at several levels; each gets an LLM-written summary report.' },
-    { id: 'q', label: 'Query engine', sub: 'global / local', kind: 'service', icon: 'search', x: 1, y: 2, desc: 'Global search map-reduces over community summaries; local search starts from matching entities and their neighbours.' },
-    { id: 'user', label: 'Analyst', sub: 'asks questions', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Asks broad and specific questions.' }
+    { id: 'q', label: 'Query engine', sub: 'global / local', kind: 'service', icon: 'search', x: 2, y: 1, desc: 'Global search map-reduces over community summaries; local search starts from matching entities and their neighbours.' },
+    { id: 'user', label: 'Analyst', sub: 'asks questions', kind: 'client', icon: 'user', x: 2, y: 2, desc: 'Asks broad and specific questions.' }
   ],
   pseudo: `
 # indexing (offline)

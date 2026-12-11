@@ -14,10 +14,10 @@ flow({
     { id: 'guest', label: 'Guest', sub: 'booking page', kind: 'client', icon: 'browser', x: 0, y: 1, desc: 'Picks Deluxe Double, 23–25 Dec, and presses Book.' },
     { id: 'res', label: 'Reservation service', sub: 'stateless', kind: 'service', icon: 'building', x: 2, y: 1, desc: 'Validates, reserves inventory and creates the reservation in one transaction.' },
     { id: 'cache', label: 'Availability cache', sub: 'Redis, for search', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Fast, slightly stale counts for search results. Never used to decide a booking.' },
-    { id: 'db', label: 'Inventory DB', sub: 'room_type_inventory', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'One row per (hotel, room type, date) with total and reserved. A CHECK constraint stops overselling.' },
-    { id: 'pay', label: 'Payment service', sub: 'PSP', kind: 'external', icon: 'card', x: 3, y: 2, desc: 'Charges the card for the reservation id.' },
+    { id: 'db', label: 'Inventory DB', sub: 'room_type_inventory', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'One row per (hotel, room type, date) with total and reserved. A CHECK constraint stops overselling.' },
+    { id: 'pay', label: 'Payment service', sub: 'PSP', kind: 'external', icon: 'card', x: 4, y: 1, desc: 'Charges the card for the reservation id.' },
     { id: 'timer', label: 'Expiry job', sub: 'unpaid holds', kind: 'worker', icon: 'clock', x: 2, y: 2, desc: 'Releases inventory for reservations still PENDING after 15 minutes.' },
-    { id: 'mail', label: 'Confirmation', sub: 'email', kind: 'service', icon: 'mail', x: 4, y: 0, desc: 'Sends the booking confirmation once payment succeeds.' }
+    { id: 'mail', label: 'Confirmation', sub: 'email', kind: 'service', icon: 'mail', x: 3, y: 0, desc: 'Sends the booking confirmation once payment succeeds.' }
   ],
   pseudo: `
 POST /reservations  Idempotency-Key: r_7f3c

@@ -23,19 +23,19 @@ flow({
     { label: 'Write rate', value: '≈ 2 MB/s', note: '2,000 × 1 KB. Times 3 replicas = 6 MB/s of disk writes across the cluster.' },
     { label: 'Retention 7 days', value: '≈ 1.2 TB raw', note: 'At the peak rate all day: 2 MB/s × 604,800 s. Replicated 3× ≈ 3.6 TB.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
     { id: 'web', label: 'Checkout page', sub: 'Next.js', kind: 'client', x: 0, y: 0, desc: 'The shopper\'s browser. It only talks to the Orders API.' },
     { id: 'orders', label: 'Orders API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Owns orders. Writes the order and an outbox row in one transaction, then forgets about who needs to know.' },
-    { id: 'odb', label: 'Orders DB', sub: 'PostgreSQL + outbox', kind: 'db', x: 2, y: 0, desc: 'Source of truth for orders. Its `outbox` table is read by a relay (or Debezium {{cdc}}) that publishes to Kafka.' },
-    { id: 'kafka', label: 'Kafka', sub: 'topic orders · 12 partitions', kind: 'queue', x: 2, y: 1, desc: 'A replicated, partitioned, append-only log. It keeps every event for the retention period whether or not anyone has read it. Consumers track their own position.' },
-    { id: 'reg', label: 'Schema registry', sub: 'Avro / JSON Schema', kind: 'service', x: 3, y: 0, desc: 'Stores the versions of each event schema and rejects producers that would break existing consumers. Optional but valuable once many teams share topics.' },
-    { id: 'inv', label: 'Inventory consumer', sub: 'group inventory', kind: 'worker', x: 1, y: 1, desc: 'Reserves stock for each order. Must be idempotent because it can see the same event twice.' },
-    { id: 'idb', label: 'Inventory DB', sub: 'PostgreSQL', kind: 'db', x: 0, y: 1, desc: 'Stock levels plus a `processed_events` table used for deduplication.' },
-    { id: 'mail', label: 'Email consumer', sub: 'group emails', kind: 'worker', x: 1, y: 2, icon: 'mail', desc: 'Sends the confirmation email. Calls an external provider, so it is the consumer most likely to fail transiently.' },
-    { id: 'dlq', label: 'Retry + DLQ topics', sub: 'orders.emails.retry / .dlq', kind: 'queue', x: 0, y: 2, desc: 'Side topics where failing events wait before a retry, and where they finally rest when retries are exhausted.' },
-    { id: 'ana', label: 'Analytics consumer', sub: 'group analytics', kind: 'worker', x: 2, y: 2, icon: 'chart', desc: 'Batches events and loads them into the warehouse. It tolerates minutes of delay but wants high throughput.' },
-    { id: 'wh', label: 'Warehouse', sub: 'ClickHouse / BigQuery', kind: 'db', x: 3, y: 2, desc: 'A {{columnar storage}} database for {{olap}} queries such as revenue per hour.' }
+    { id: 'odb', label: 'Orders DB', sub: 'PostgreSQL + outbox', kind: 'db', x: 1, y: 1, desc: 'Source of truth for orders. Its `outbox` table is read by a relay (or Debezium {{cdc}}) that publishes to Kafka.' },
+    { id: 'kafka', label: 'Kafka', sub: 'topic orders · 12 partitions', kind: 'queue', x: 1, y: 2, desc: 'A replicated, partitioned, append-only log. It keeps every event for the retention period whether or not anyone has read it. Consumers track their own position.' },
+    { id: 'reg', label: 'Schema registry', sub: 'Avro / JSON Schema', kind: 'service', x: 2, y: 0, desc: 'Stores the versions of each event schema and rejects producers that would break existing consumers. Optional but valuable once many teams share topics.' },
+    { id: 'inv', label: 'Inventory consumer', sub: 'group inventory', kind: 'worker', x: 2, y: 1, desc: 'Reserves stock for each order. Must be idempotent because it can see the same event twice.' },
+    { id: 'idb', label: 'Inventory DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Stock levels plus a `processed_events` table used for deduplication.' },
+    { id: 'mail', label: 'Email consumer', sub: 'group emails', kind: 'worker', x: 2, y: 2, icon: 'mail', desc: 'Sends the confirmation email. Calls an external provider, so it is the consumer most likely to fail transiently.' },
+    { id: 'dlq', label: 'Retry + DLQ topics', sub: 'orders.emails.retry / .dlq', kind: 'queue', x: 3, y: 2, desc: 'Side topics where failing events wait before a retry, and where they finally rest when retries are exhausted.' },
+    { id: 'ana', label: 'Analytics consumer', sub: 'group analytics', kind: 'worker', x: 2, y: 3, icon: 'chart', desc: 'Batches events and loads them into the warehouse. It tolerates minutes of delay but wants high throughput.' },
+    { id: 'wh', label: 'Warehouse', sub: 'ClickHouse / BigQuery', kind: 'db', x: 3, y: 3, desc: 'A {{columnar storage}} database for {{olap}} queries such as revenue per hour.' }
   ],
   steps: [
     {
@@ -354,18 +354,18 @@ flow({
     { label: 'Deliveries / s', value: '≈ 870', note: '75M ÷ 86,400. Plan for bursts of 10×.' },
     { label: 'Concurrency needed', value: '≈ 8,700 in flight', note: 'At peak 8,700 / s × 1 s average latency (Little\'s law: concurrency = rate × time).' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 5, rows: 4 },
   nodes: [
-    { id: 'dash', label: 'Developer dashboard', sub: 'Next.js', kind: 'client', x: 0, y: 0, desc: 'Where customers add endpoints, see delivery logs, rotate secrets and replay events.' },
-    { id: 'api', label: 'Webhooks API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Manages endpoints and secrets, validates URLs, serves delivery logs.' },
-    { id: 'db', label: 'Webhooks DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Endpoints, subscriptions, events, and one row per delivery attempt.' },
-    { id: 'src', label: 'Billing service', sub: 'event source', kind: 'service', x: 3, y: 0, desc: 'Any internal service that produces events (here: an invoice was paid). It publishes to the internal event bus and knows nothing about customer endpoints.' },
-    { id: 'disp', label: 'Dispatcher', sub: 'fans out', kind: 'worker', x: 3, y: 1, desc: 'Consumes internal events, finds every endpoint subscribed to the event type, and creates one delivery task per endpoint.' },
-    { id: 'q', label: 'Delivery queue', sub: 'per-endpoint lanes', kind: 'queue', x: 2, y: 1, desc: 'Tasks wait here. Partitioning by endpoint means one slow customer only backs up their own lane.' },
-    { id: 'wk', label: 'Delivery workers', sub: 'async HTTP', kind: 'worker', x: 1, y: 1, desc: 'Sign and send the HTTP request through an egress proxy, record the result, schedule retries.' },
-    { id: 'proxy', label: 'Egress proxy', sub: 'SSRF filter', kind: 'edge', x: 1, y: 2, desc: 'All outbound webhook traffic leaves through here. It resolves DNS itself and refuses private, loopback and metadata addresses.' },
-    { id: 'cust', label: 'Customer server', sub: 'https://shop.example/hooks', kind: 'external', x: 0, y: 2, desc: 'The customer\'s own endpoint. You control nothing about it: it can be slow, down, return HTML errors, or redirect.' },
-    { id: 'sched', label: 'Retry scheduler', sub: 'due attempts', kind: 'worker', x: 2, y: 2, icon: 'clock', desc: 'Finds deliveries whose next attempt is due and puts them back on the queue.' }
+    { id: 'dash', label: 'Developer dashboard', sub: 'Next.js', kind: 'client', x: 2, y: 3, desc: 'Where customers add endpoints, see delivery logs, rotate secrets and replay events.' },
+    { id: 'api', label: 'Webhooks API', sub: 'FastAPI', kind: 'service', x: 3, y: 3, desc: 'Manages endpoints and secrets, validates URLs, serves delivery logs.' },
+    { id: 'db', label: 'Webhooks DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 2, desc: 'Endpoints, subscriptions, events, and one row per delivery attempt.' },
+    { id: 'src', label: 'Billing service', sub: 'event source', kind: 'service', x: 0, y: 1, desc: 'Any internal service that produces events (here: an invoice was paid). It publishes to the internal event bus and knows nothing about customer endpoints.' },
+    { id: 'disp', label: 'Dispatcher', sub: 'fans out', kind: 'worker', x: 0, y: 3, desc: 'Consumes internal events, finds every endpoint subscribed to the event type, and creates one delivery task per endpoint.' },
+    { id: 'q', label: 'Delivery queue', sub: 'per-endpoint lanes', kind: 'queue', x: 1, y: 0, desc: 'Tasks wait here. Partitioning by endpoint means one slow customer only backs up their own lane.' },
+    { id: 'wk', label: 'Delivery workers', sub: 'async HTTP', kind: 'worker', x: 2, y: 1, desc: 'Sign and send the HTTP request through an egress proxy, record the result, schedule retries.' },
+    { id: 'proxy', label: 'Egress proxy', sub: 'SSRF filter', kind: 'edge', x: 3, y: 0, desc: 'All outbound webhook traffic leaves through here. It resolves DNS itself and refuses private, loopback and metadata addresses.' },
+    { id: 'cust', label: 'Customer server', sub: 'https://shop.example/hooks', kind: 'external', x: 4, y: 1, desc: 'The customer\'s own endpoint. You control nothing about it: it can be slow, down, return HTML errors, or redirect.' },
+    { id: 'sched', label: 'Retry scheduler', sub: 'due attempts', kind: 'worker', x: 1, y: 2, icon: 'clock', desc: 'Finds deliveries whose next attempt is due and puts them back on the queue.' }
   ],
   steps: [
     {

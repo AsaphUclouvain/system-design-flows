@@ -22,18 +22,18 @@ flow({
     { label: 'Messages', value: '≈ 230,000 / s', note: '50M users × 400 messages a day ÷ 86,400 s (peaks ×2).' },
     { label: 'Storage', value: '≈ 2 TB / day', note: '20B messages × about 100 bytes, before replication (×3).' }
   ],
-  grid: { cols: 5, rows: 2 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'ana', label: 'Ana\'s app', sub: 'Next.js PWA', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'The sender, online, with an open WebSocket to gateway A.' },
-    { id: 'gwa', label: 'Gateway A', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 1, y: 0, desc: 'Holds Ana\'s socket. Gateways only move bytes and authenticate; no business logic.' },
-    { id: 'chat', label: 'Chat service', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Validates membership, assigns the sequence number, stores the message, routes it.' },
-    { id: 'store', label: 'Message store', sub: 'Cassandra', kind: 'db', x: 3, y: 0, desc: 'Messages partitioned by conversation, clustered by sequence: one partition read returns a page in order.' },
-    { id: 'push', label: 'Push service', sub: 'APNs / FCM', kind: 'external', icon: 'bell', x: 4, y: 0, desc: 'Wakes offline members\' phones. Details in the notification flow.' },
-    { id: 'reg', label: 'Session registry', sub: 'Redis', kind: 'cache', x: 2, y: 1, desc: 'user_id → gateway ids where that user has an open socket (one per device), with a TTL refreshed by heartbeats.' },
-    { id: 'bus', label: 'Gateway bus', sub: 'Redis Pub/Sub', kind: 'queue', x: 3, y: 1, desc: 'One channel per gateway. The chat service publishes a message to the channel of each gateway that holds a recipient.' },
-    { id: 'gwb', label: 'Gateway B', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 1, y: 1, desc: 'Holds Leo\'s socket. Subscribed to its own channel on the bus.' },
-    { id: 'leo', label: 'Leo\'s app', sub: 'online', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'A group member who is online on another gateway.' },
-    { id: 'sam', label: 'Sam\'s phone', sub: 'offline', kind: 'client', icon: 'phone', x: 4, y: 1, desc: 'A group member with no open socket: gets a push and syncs later.' }
+    { id: 'ana', label: 'Ana\'s app', sub: 'Next.js PWA', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'The sender, online, with an open WebSocket to gateway A.' },
+    { id: 'gwa', label: 'Gateway A', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 1, y: 2, desc: 'Holds Ana\'s socket. Gateways only move bytes and authenticate; no business logic.' },
+    { id: 'chat', label: 'Chat service', sub: 'FastAPI', kind: 'service', x: 1, y: 1, desc: 'Validates membership, assigns the sequence number, stores the message, routes it.' },
+    { id: 'store', label: 'Message store', sub: 'Cassandra', kind: 'db', x: 1, y: 0, desc: 'Messages partitioned by conversation, clustered by sequence: one partition read returns a page in order.' },
+    { id: 'push', label: 'Push service', sub: 'APNs / FCM', kind: 'external', icon: 'bell', x: 2, y: 0, desc: 'Wakes offline members\' phones. Details in the notification flow.' },
+    { id: 'reg', label: 'Session registry', sub: 'Redis', kind: 'cache', x: 2, y: 2, desc: 'user_id → gateway ids where that user has an open socket (one per device), with a TTL refreshed by heartbeats.' },
+    { id: 'bus', label: 'Gateway bus', sub: 'Redis Pub/Sub', kind: 'queue', x: 2, y: 1, desc: 'One channel per gateway. The chat service publishes a message to the channel of each gateway that holds a recipient.' },
+    { id: 'gwb', label: 'Gateway B', sub: 'FastAPI WS', kind: 'edge', icon: 'lb', x: 3, y: 1, desc: 'Holds Leo\'s socket. Subscribed to its own channel on the bus.' },
+    { id: 'leo', label: 'Leo\'s app', sub: 'online', kind: 'client', icon: 'phone', x: 4, y: 1, desc: 'A group member who is online on another gateway.' },
+    { id: 'sam', label: 'Sam\'s phone', sub: 'offline', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'A group member with no open socket: gets a push and syncs later.' }
   ],
   steps: [
     {

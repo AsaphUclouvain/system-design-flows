@@ -28,11 +28,11 @@ flow({
     { id: 'collector', label: 'Collector', sub: 'FastAPI', kind: 'edge', icon: 'download', x: 1, y: 0, desc: 'Validates, enriches and writes events to Kafka; nothing else.' },
     { id: 'kafka', label: 'events.raw', sub: 'Kafka, 96 partitions', kind: 'queue', x: 2, y: 0, desc: 'Durable buffer of every event, kept 7 days.' },
     { id: 'flink', label: 'Stream job', sub: 'Flink', kind: 'worker', icon: 'pulse', x: 2, y: 1, desc: 'Keyed by product, counts per event-time minute with watermarks.' },
-    { id: 'state', label: 'Checkpoints', sub: 'RocksDB + S3', kind: 'storage', x: 3, y: 2, desc: 'Window state and Kafka offsets, snapshotted every 10 s.' },
-    { id: 'ch', label: 'Column store', sub: 'ClickHouse', kind: 'db', icon: 'chart', x: 3, y: 1, desc: 'Per-minute aggregates for the dashboard, and raw events for analysts.' },
-    { id: 'dash', label: 'Live dashboard', sub: 'Next.js', kind: 'client', icon: 'chart', x: 3, y: 0, desc: 'Charts refreshed every 5 seconds.' },
-    { id: 'phone', label: 'Phone on a train', sub: 'mobile app', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Buffers events while offline and sends them later.' },
-    { id: 'lake', label: 'Raw archive', sub: 'S3 Parquet', kind: 'storage', x: 1, y: 2, desc: 'Every event, partitioned by date, for reprocessing and long-term analysis.' }
+    { id: 'state', label: 'Checkpoints', sub: 'RocksDB + S3', kind: 'storage', x: 3, y: 1, desc: 'Window state and Kafka offsets, snapshotted every 10 s.' },
+    { id: 'ch', label: 'Column store', sub: 'ClickHouse', kind: 'db', icon: 'chart', x: 3, y: 2, desc: 'Per-minute aggregates for the dashboard, and raw events for analysts.' },
+    { id: 'dash', label: 'Live dashboard', sub: 'Next.js', kind: 'client', icon: 'chart', x: 2, y: 2, desc: 'Charts refreshed every 5 seconds.' },
+    { id: 'phone', label: 'Phone on a train', sub: 'mobile app', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Buffers events while offline and sends them later.' },
+    { id: 'lake', label: 'Raw archive', sub: 'S3 Parquet', kind: 'storage', x: 3, y: 0, desc: 'Every event, partitioned by date, for reprocessing and long-term analysis.' }
   ],
   steps: [
     {

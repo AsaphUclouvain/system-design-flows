@@ -24,15 +24,15 @@ flow({
   ],
   grid: { cols: 5, rows: 2 },
   nodes: [
-    { id: 'input', label: 'Search box', sub: 'Next.js', kind: 'client', icon: 'search', x: 0, y: 0, desc: 'Debounces keystrokes, cancels stale requests, renders the dropdown with keyboard navigation.' },
-    { id: 'cdn', label: 'CDN edge', sub: 'cache by prefix', kind: 'edge', icon: 'cdn', x: 1, y: 0, desc: 'Caches responses for /suggest?q=co for a few minutes. Popular prefixes never reach the origin.' },
-    { id: 'svc', label: 'Suggest service', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Holds the prefix index in memory. Looks up the node for the prefix and returns its precomputed top list.' },
-    { id: 'trie', label: 'Prefix index', sub: 'in-memory trie', kind: 'cache', icon: 'tree', x: 3, y: 0, desc: 'A trie where every node stores the top 8 completions below it, so a lookup is O(prefix length).' },
-    { id: 'personal', label: 'Recent searches', sub: 'Redis', kind: 'cache', x: 4, y: 0, desc: 'Per-user list of the last 20 searches, merged in for signed-in users.' },
-    { id: 'log', label: 'Query log', sub: 'Kafka', kind: 'queue', x: 2, y: 1, desc: 'Every submitted search (not every keystroke) is logged as an event.' },
-    { id: 'batch', label: 'Aggregation job', sub: 'Spark, daily + hourly', kind: 'worker', icon: 'chart', x: 3, y: 1, desc: 'Counts queries with time decay, removes blocked terms, and builds a new trie snapshot.' },
-    { id: 'snap', label: 'Index snapshots', sub: 'S3', kind: 'storage', x: 4, y: 1, desc: 'Versioned serialized tries. Suggest servers download the newest and swap it in.' },
-    { id: 'results', label: 'Search page', sub: 'Next.js', kind: 'client', x: 0, y: 1, desc: 'Where the user lands after picking a suggestion or pressing Enter.' }
+    { id: 'input', label: 'Search box', sub: 'Next.js', kind: 'client', icon: 'search', x: 2, y: 0, desc: 'Debounces keystrokes, cancels stale requests, renders the dropdown with keyboard navigation.' },
+    { id: 'cdn', label: 'CDN edge', sub: 'cache by prefix', kind: 'edge', icon: 'cdn', x: 3, y: 0, desc: 'Caches responses for /suggest?q=co for a few minutes. Popular prefixes never reach the origin.' },
+    { id: 'svc', label: 'Suggest service', sub: 'FastAPI', kind: 'service', x: 3, y: 1, desc: 'Holds the prefix index in memory. Looks up the node for the prefix and returns its precomputed top list.' },
+    { id: 'trie', label: 'Prefix index', sub: 'in-memory trie', kind: 'cache', icon: 'tree', x: 4, y: 0, desc: 'A trie where every node stores the top 8 completions below it, so a lookup is O(prefix length).' },
+    { id: 'personal', label: 'Recent searches', sub: 'Redis', kind: 'cache', x: 4, y: 1, desc: 'Per-user list of the last 20 searches, merged in for signed-in users.' },
+    { id: 'log', label: 'Query log', sub: 'Kafka', kind: 'queue', x: 0, y: 1, desc: 'Every submitted search (not every keystroke) is logged as an event.' },
+    { id: 'batch', label: 'Aggregation job', sub: 'Spark, daily + hourly', kind: 'worker', icon: 'chart', x: 1, y: 1, desc: 'Counts queries with time decay, removes blocked terms, and builds a new trie snapshot.' },
+    { id: 'snap', label: 'Index snapshots', sub: 'S3', kind: 'storage', x: 2, y: 1, desc: 'Versioned serialized tries. Suggest servers download the newest and swap it in.' },
+    { id: 'results', label: 'Search page', sub: 'Next.js', kind: 'client', x: 1, y: 0, desc: 'Where the user lands after picking a suggestion or pressing Enter.' }
   ],
   steps: [
     {

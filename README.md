@@ -99,3 +99,11 @@ python3 test.py <flow_id> --shots   # one flow, with screenshots in shots/
 ```
 
 See `REQUIREMENTS.md` for the requirements and the design notes.
+
+## Diagram layout rule
+
+No wire may cross another wire, pass through a box, or leave a box on top of another wire, at desktop or phone width.
+- `node layout_report.js` checks every flow against a geometry model of both views.
+- `python3 layout_check.py [--shots]` measures the drawn wires and boxes in Chromium at 1366 px and 390 px.
+- `node relayout.js [flow_id] --write` re-places the boxes of a flow that breaks the rule: requests run left to right, wires stay short and straight. A flow marked `layoutLocked: true` was placed by hand and is skipped.
+`test.py` runs both checks and fails on any problem.

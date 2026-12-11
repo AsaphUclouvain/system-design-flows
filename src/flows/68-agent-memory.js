@@ -13,9 +13,9 @@ flow({
     { id: 'user', label: 'Student', sub: 'chat app', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Talks to the assistant over many sessions.' },
     { id: 'app', label: 'Assistant backend', sub: 'context builder', kind: 'service', icon: 'robot', x: 1, y: 1, desc: 'Assembles each prompt: system prompt + recalled memories + summary of old turns + recent turns. Decides what to keep, compress or drop.' },
     { id: 'llm', label: 'LLM', sub: 'stateless', kind: 'ai', icon: 'brain', x: 1, y: 0, desc: 'Sees only the prompt it is given on each call.' },
-    { id: 'hist', label: 'Session store', sub: 'Redis / Postgres', kind: 'cache', icon: 'layers', x: 2, y: 2, desc: 'Raw turns of the current session plus the rolling summary. Short-term memory.' },
-    { id: 'ext', label: 'Memory extractor', sub: 'small LLM, async', kind: 'worker', icon: 'filter', x: 3, y: 2, desc: 'After a session, pulls out durable facts and decides to add, update or ignore each one.' },
-    { id: 'ltm', label: 'Long-term memory', sub: 'vector + rows', kind: 'db', icon: 'vector', x: 3, y: 0, desc: 'Facts as rows (user_id, text, created_at) with an embedding, searchable by meaning. The user can list and delete them.' }
+    { id: 'hist', label: 'Session store', sub: 'Redis / Postgres', kind: 'cache', icon: 'layers', x: 2, y: 0, desc: 'Raw turns of the current session plus the rolling summary. Short-term memory.' },
+    { id: 'ext', label: 'Memory extractor', sub: 'small LLM, async', kind: 'worker', icon: 'filter', x: 2, y: 2, desc: 'After a session, pulls out durable facts and decides to add, update or ignore each one.' },
+    { id: 'ltm', label: 'Long-term memory', sub: 'vector + rows', kind: 'db', icon: 'vector', x: 3, y: 1, desc: 'Facts as rows (user_id, text, created_at) with an embedding, searchable by meaning. The user can list and delete them.' }
   ],
   pseudo: `
 def build_prompt(user, msg):

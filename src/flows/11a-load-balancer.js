@@ -26,13 +26,13 @@ flow({
   nodes: [
     { id: 'client', label: 'Client', sub: 'Next.js app', kind: 'client', x: 0, y: 0, desc: 'Browser or server component calling api.shop.example.' },
     { id: 'l4', label: 'Network LB', sub: 'L4, per AZ', kind: 'edge', icon: 'lb', x: 1, y: 0, desc: 'Forwards TCP connections to the proxy fleet by flow hash. Very fast, knows nothing about HTTP.' },
-    { id: 'envoy', label: 'L7 proxy', sub: 'Envoy fleet', kind: 'edge', icon: 'lb', x: 2, y: 0, desc: 'Terminates TLS, reads HTTP, routes by path and picks a backend per request.' },
-    { id: 'cp', label: 'Control plane', sub: 'xDS server', kind: 'service', icon: 'cpu', x: 2, y: 1, desc: 'Watches the registry and pushes endpoint lists to every Envoy over gRPC.' },
-    { id: 'registry', label: 'Service registry', sub: 'Consul / k8s', kind: 'db', icon: 'dns', x: 1, y: 1, desc: 'Which instances of which service exist, where, and whether they are healthy.' },
-    { id: 'a', label: 'orders-api #a', sub: 'FastAPI, AZ-1', kind: 'service', icon: 'server', x: 3, y: 0, desc: 'One instance of the orders service.' },
+    { id: 'envoy', label: 'L7 proxy', sub: 'Envoy fleet', kind: 'edge', icon: 'lb', x: 2, y: 1, desc: 'Terminates TLS, reads HTTP, routes by path and picks a backend per request.' },
+    { id: 'cp', label: 'Control plane', sub: 'xDS server', kind: 'service', icon: 'cpu', x: 1, y: 1, desc: 'Watches the registry and pushes endpoint lists to every Envoy over gRPC.' },
+    { id: 'registry', label: 'Service registry', sub: 'Consul / k8s', kind: 'db', icon: 'dns', x: 0, y: 1, desc: 'Which instances of which service exist, where, and whether they are healthy.' },
+    { id: 'a', label: 'orders-api #a', sub: 'FastAPI, AZ-1', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'One instance of the orders service.' },
     { id: 'b', label: 'orders-api #b', sub: 'FastAPI, AZ-2', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Another instance; this one is about to start failing.' },
-    { id: 'c', label: 'orders-api #c', sub: 'new, AZ-3', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'A freshly started instance during a scale-up or deploy.' },
-    { id: 'orch', label: 'Orchestrator', sub: 'Kubernetes', kind: 'worker', icon: 'cpu', x: 1, y: 2, desc: 'Starts and stops instances for deploys and autoscaling, and runs their probes.' }
+    { id: 'c', label: 'orders-api #c', sub: 'new, AZ-3', kind: 'service', icon: 'server', x: 1, y: 2, desc: 'A freshly started instance during a scale-up or deploy.' },
+    { id: 'orch', label: 'Orchestrator', sub: 'Kubernetes', kind: 'worker', icon: 'cpu', x: 2, y: 2, desc: 'Starts and stops instances for deploys and autoscaling, and runs their probes.' }
   ],
   steps: [
     {

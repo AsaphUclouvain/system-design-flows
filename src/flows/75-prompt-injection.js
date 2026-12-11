@@ -10,7 +10,7 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'trusted', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'The only source of instructions.' },
+    { id: 'user', label: 'User', sub: 'trusted', kind: 'client', icon: 'user', x: 2, y: 1, desc: 'The only source of instructions.' },
     { id: 'plan', label: 'Privileged planner', sub: 'LLM with tools', kind: 'ai', icon: 'brain', x: 1, y: 1, desc: 'Turns the user\'s request into a fixed plan of tool calls. It never reads email bodies, only references to them.' },
     { id: 'inbox', label: 'Inbox', sub: 'untrusted content', kind: 'db', icon: 'inbox', x: 2, y: 0, desc: 'Anyone on the internet can put text here.' },
     { id: 'q', label: 'Quarantined LLM', sub: 'no tools', kind: 'ai', icon: 'lock', x: 3, y: 0, desc: 'Reads untrusted text to extract or summarize. Has no tool access, so even if it is fooled it cannot act.' },

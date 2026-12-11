@@ -10,13 +10,13 @@ flow({
   },
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'user', label: 'Searcher', sub: 'query', kind: 'client', icon: 'search', x: 0, y: 1, desc: 'Types "why does my manga reader not scroll".' },
+    { id: 'user', label: 'Searcher', sub: 'query', kind: 'client', icon: 'search', x: 0, y: 2, desc: 'Types "why does my manga reader not scroll".' },
     { id: 'qu', label: 'Query understanding', sub: 'rewrite + embed', kind: 'service', icon: 'brain', x: 1, y: 1, desc: 'Spelling fix, synonyms, and a query embedding for vector search.' },
     { id: 'bm25', label: 'Keyword index', sub: 'BM25', kind: 'db', icon: 'search', x: 2, y: 0, desc: 'Inverted index; great at exact terms and rare words.' },
-    { id: 'ann', label: 'Vector index', sub: 'ANN (HNSW)', kind: 'db', icon: 'vector', x: 2, y: 2, desc: 'Finds semantically similar documents even without shared words.' },
+    { id: 'ann', label: 'Vector index', sub: 'ANN (HNSW)', kind: 'db', icon: 'vector', x: 2, y: 1, desc: 'Finds semantically similar documents even without shared words.' },
     { id: 'ce', label: 'Cross-encoder', sub: 'reranker, top 100', kind: 'ai', icon: 'filter', x: 3, y: 1, desc: 'Reads query and document together and outputs a relevance score. Much more accurate than the first stage, much slower.' },
-    { id: 'llm', label: 'LLM ranker', sub: 'listwise, top 20', kind: 'ai', icon: 'robot', x: 3, y: 0, desc: 'Reads several candidates at once and outputs an ordering (e.g. [3] > [1] > [7]).' },
-    { id: 'ans', label: 'Answer writer', sub: 'LLM + citations', kind: 'ai', icon: 'spark', x: 4, y: 1, desc: 'Writes a short answer from the top 5 and cites them.' }
+    { id: 'llm', label: 'LLM ranker', sub: 'listwise, top 20', kind: 'ai', icon: 'robot', x: 4, y: 1, desc: 'Reads several candidates at once and outputs an ordering (e.g. [3] > [1] > [7]).' },
+    { id: 'ans', label: 'Answer writer', sub: 'LLM + citations', kind: 'ai', icon: 'spark', x: 4, y: 2, desc: 'Writes a short answer from the top 5 and cites them.' }
   ],
   pseudo: `
 q = rewrite(query); qv = embed(q)

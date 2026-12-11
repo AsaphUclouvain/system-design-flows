@@ -22,18 +22,18 @@ flow({
     { label: '3DS rate', value: '≈ 20–40%', note: 'Varies by country and amount; in the EU, SCA applies to most online card payments.' },
     { label: 'Webhooks', value: '≈ 3 per order', note: 'payment_intent.created / succeeded / charge updates. Expect duplicates and out-of-order delivery.' }
   ],
-  grid: { cols: 5, rows: 2 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'browser', label: 'Checkout page', sub: 'Next.js + Stripe.js', kind: 'client', icon: 'card', x: 0, y: 0, desc: 'Renders Stripe\'s Payment Element: card fields live in an iframe served by Stripe.' },
-    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Creates the order and the PaymentIntent, with idempotency keys on both sides.' },
-    { id: 'db', label: 'Orders DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Orders with a status machine, payment attempts, and processed webhook ids.' },
+    { id: 'browser', label: 'Checkout page', sub: 'Next.js + Stripe.js', kind: 'client', icon: 'card', x: 0, y: 2, desc: 'Renders Stripe\'s Payment Element: card fields live in an iframe served by Stripe.' },
+    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', x: 1, y: 2, desc: 'Creates the order and the PaymentIntent, with idempotency keys on both sides.' },
+    { id: 'db', label: 'Orders DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Orders with a status machine, payment attempts, and processed webhook ids.' },
     { id: 'psp', label: 'Stripe', sub: 'PSP', kind: 'external', icon: 'card', x: 1, y: 1, desc: 'Payment service provider: tokenises the card, talks to card networks and banks.' },
-    { id: 'bank', label: 'Card issuer', sub: 'Leo\'s bank (3DS)', kind: 'external', icon: 'lock', x: 0, y: 1, desc: 'Approves or declines, and may challenge Leo in its banking app.' },
-    { id: 'hook', label: 'Webhook receiver', sub: 'FastAPI', kind: 'service', icon: 'bell', x: 2, y: 1, desc: 'Verifies Stripe\'s signature, records the event, enqueues processing, answers 200 fast.' },
-    { id: 'q', label: 'Payment events', sub: 'queue', kind: 'queue', x: 3, y: 1, desc: 'Decouples webhook receipt from fulfilment so slow work never makes Stripe retry.' },
+    { id: 'bank', label: 'Card issuer', sub: 'Leo\'s bank (3DS)', kind: 'external', icon: 'lock', x: 2, y: 1, desc: 'Approves or declines, and may challenge Leo in its banking app.' },
+    { id: 'hook', label: 'Webhook receiver', sub: 'FastAPI', kind: 'service', icon: 'bell', x: 1, y: 0, desc: 'Verifies Stripe\'s signature, records the event, enqueues processing, answers 200 fast.' },
+    { id: 'q', label: 'Payment events', sub: 'queue', kind: 'queue', x: 2, y: 0, desc: 'Decouples webhook receipt from fulfilment so slow work never makes Stripe retry.' },
     { id: 'ful', label: 'Fulfilment', sub: 'worker', kind: 'worker', x: 3, y: 0, desc: 'Marks the order paid, issues the ticket, writes ledger entries, sends the receipt.' },
     { id: 'ledger', label: 'Ledger', sub: 'PostgreSQL', kind: 'db', icon: 'chart', x: 4, y: 0, desc: 'Append-only double-entry journal. Every money movement is two entries that sum to zero.' },
-    { id: 'recon', label: 'Reconciliation', sub: 'nightly job', kind: 'worker', icon: 'clock', x: 4, y: 1, desc: 'Compares the ledger with Stripe\'s balance transactions and payout reports.' }
+    { id: 'recon', label: 'Reconciliation', sub: 'nightly job', kind: 'worker', icon: 'clock', x: 0, y: 1, desc: 'Compares the ledger with Stripe\'s balance transactions and payout reports.' }
   ],
   steps: [
     {

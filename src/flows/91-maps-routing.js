@@ -11,13 +11,13 @@ flow({
   estimates: ['At zoom z the world is 2^z × 2^z tiles: zoom 18 is about 68.7 billion tiles, so deep zooms are rendered on demand and cached.'],
   grid: { cols: 5, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Maps app', sub: 'phone', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Draws tiles, sends searches and route requests, reports its own GPS speed (anonymised) while navigating.' },
-    { id: 'cdn', label: 'Tile CDN', sub: '/tiles/z/x/y', kind: 'edge', icon: 'cdn', x: 1, y: 0, desc: 'Caches static tiles close to users. Tile URLs never change for a given map version.' },
-    { id: 'tiles', label: 'Tile service', sub: 'render / vector tiles', kind: 'storage', icon: 'map', x: 2, y: 0, desc: 'Pre-renders popular zoom levels; renders rare tiles on demand from map data.' },
-    { id: 'geo', label: 'Geocoding', sub: 'address → lat/lng', kind: 'service', icon: 'pin', x: 1, y: 2, desc: 'Parses the text, matches it against an address index, returns coordinates.' },
-    { id: 'route', label: 'Routing engine', sub: 'graph + shortcuts', kind: 'service', icon: 'route', x: 2, y: 1, desc: 'Bidirectional search on a road graph that has precomputed shortcut edges, so it explores thousands of nodes instead of millions.' },
-    { id: 'eta', label: 'ETA model', sub: 'traffic + ML', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Predicts travel time per road segment from live speeds and history.' },
-    { id: 'traffic', label: 'Live traffic', sub: 'stream of GPS speeds', kind: 'queue', icon: 'car', x: 3, y: 2, desc: 'Aggregates anonymised speed reports into current speed per road segment.' }
+    { id: 'app', label: 'Maps app', sub: 'phone', kind: 'client', icon: 'phone', x: 2, y: 1, desc: 'Draws tiles, sends searches and route requests, reports its own GPS speed (anonymised) while navigating.' },
+    { id: 'cdn', label: 'Tile CDN', sub: '/tiles/z/x/y', kind: 'edge', icon: 'cdn', x: 3, y: 2, desc: 'Caches static tiles close to users. Tile URLs never change for a given map version.' },
+    { id: 'tiles', label: 'Tile service', sub: 'render / vector tiles', kind: 'storage', icon: 'map', x: 4, y: 2, desc: 'Pre-renders popular zoom levels; renders rare tiles on demand from map data.' },
+    { id: 'geo', label: 'Geocoding', sub: 'address → lat/lng', kind: 'service', icon: 'pin', x: 1, y: 1, desc: 'Parses the text, matches it against an address index, returns coordinates.' },
+    { id: 'route', label: 'Routing engine', sub: 'graph + shortcuts', kind: 'service', icon: 'route', x: 2, y: 0, desc: 'Bidirectional search on a road graph that has precomputed shortcut edges, so it explores thousands of nodes instead of millions.' },
+    { id: 'eta', label: 'ETA model', sub: 'traffic + ML', kind: 'ai', icon: 'brain', x: 3, y: 0, desc: 'Predicts travel time per road segment from live speeds and history.' },
+    { id: 'traffic', label: 'Live traffic', sub: 'stream of GPS speeds', kind: 'queue', icon: 'car', x: 3, y: 1, desc: 'Aggregates anonymised speed reports into current speed per road segment.' }
   ],
   pseudo: `
 tile = cdn.get(f"/tiles/{z}/{x}/{y}.pbf") or tiles.render(z, x, y)

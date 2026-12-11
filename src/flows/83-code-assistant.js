@@ -11,10 +11,10 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'ide', label: 'IDE extension', sub: 'VS Code', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Watches edits, open tabs and cursor position; shows ghost text and agent diffs.' },
-    { id: 'ctx', label: 'Prompt builder', sub: 'context selection', kind: 'service', icon: 'filter', x: 1, y: 1, desc: 'Chooses what fits in the prompt: code before and after the cursor, matching snippets from other open files, imports, file path and language.' },
-    { id: 'cm', label: 'Completion model', sub: 'small, fast, FIM', kind: 'ai', icon: 'spark', x: 2, y: 0, desc: 'A model trained for fill-in-the-middle: given a prefix and a suffix, generate what goes between.' },
-    { id: 'idx', label: 'Repo index', sub: 'embeddings + symbols', kind: 'db', icon: 'vector', x: 1, y: 2, desc: 'Chunks of the codebase with embeddings and a symbol table, so the agent can find relevant files by meaning or by name.' },
-    { id: 'agent', label: 'Agent model', sub: 'large, tool use', kind: 'ai', icon: 'brain', x: 2, y: 2, desc: 'Plans and calls tools: search, read_file, edit_file, run_command.' },
+    { id: 'ctx', label: 'Prompt builder', sub: 'context selection', kind: 'service', icon: 'filter', x: 0, y: 0, desc: 'Chooses what fits in the prompt: code before and after the cursor, matching snippets from other open files, imports, file path and language.' },
+    { id: 'cm', label: 'Completion model', sub: 'small, fast, FIM', kind: 'ai', icon: 'spark', x: 1, y: 0, desc: 'A model trained for fill-in-the-middle: given a prefix and a suffix, generate what goes between.' },
+    { id: 'idx', label: 'Repo index', sub: 'embeddings + symbols', kind: 'db', icon: 'vector', x: 2, y: 2, desc: 'Chunks of the codebase with embeddings and a symbol table, so the agent can find relevant files by meaning or by name.' },
+    { id: 'agent', label: 'Agent model', sub: 'large, tool use', kind: 'ai', icon: 'brain', x: 1, y: 1, desc: 'Plans and calls tools: search, read_file, edit_file, run_command.' },
     { id: 'box', label: 'Sandbox', sub: 'container, no secrets', kind: 'worker', icon: 'box', x: 3, y: 1, desc: 'Where commands and tests run, isolated from the developer\'s credentials and the network where possible.' }
   ],
   pseudo: `

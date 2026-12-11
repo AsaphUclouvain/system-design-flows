@@ -24,15 +24,15 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'pm', label: 'Product manager', sub: 'flag dashboard', kind: 'client', icon: 'user', x: 0, y: 0, desc: 'Edits targeting rules and rollout percentages.' },
-    { id: 'flags', label: 'Flag service', sub: 'FastAPI', kind: 'service', icon: 'flag', x: 1, y: 0, desc: 'Stores rules, versions them, streams changes to SDKs.' },
-    { id: 'fdb', label: 'Flag store', sub: 'PostgreSQL', kind: 'db', x: 1, y: 1, desc: 'Flags, rules, environments and the audit log.' },
-    { id: 'sdk', label: 'Server SDK', sub: 'in each pod', kind: 'worker', icon: 'cpu', x: 2, y: 0, desc: 'Keeps rules in memory, evaluates locally, reports exposures.' },
-    { id: 'next', label: 'Next.js server', sub: 'middleware', kind: 'service', x: 2, y: 1, desc: 'Evaluates flags on the server and passes the result to the page.' },
-    { id: 'user', label: 'Shopper', sub: 'browser', kind: 'client', icon: 'phone', x: 3, y: 1, desc: 'Sees the old or new checkout.' },
-    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 3, y: 0, desc: 'Uses the same flag to switch backend behaviour.' },
-    { id: 'analytics', label: 'Exposure events', sub: 'Kafka → warehouse', kind: 'queue', icon: 'chart', x: 2, y: 2, desc: 'Who saw which variant, joined later with conversions and errors.' },
-    { id: 'mon', label: 'Guardrail monitor', sub: 'metrics', kind: 'worker', icon: 'pulse', x: 3, y: 2, desc: 'Watches error rate per variant and can trip the kill switch.' }
+    { id: 'pm', label: 'Product manager', sub: 'flag dashboard', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Edits targeting rules and rollout percentages.' },
+    { id: 'flags', label: 'Flag service', sub: 'FastAPI', kind: 'service', icon: 'flag', x: 1, y: 2, desc: 'Stores rules, versions them, streams changes to SDKs.' },
+    { id: 'fdb', label: 'Flag store', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Flags, rules, environments and the audit log.' },
+    { id: 'sdk', label: 'Server SDK', sub: 'in each pod', kind: 'worker', icon: 'cpu', x: 2, y: 1, desc: 'Keeps rules in memory, evaluates locally, reports exposures.' },
+    { id: 'next', label: 'Next.js server', sub: 'middleware', kind: 'service', x: 1, y: 1, desc: 'Evaluates flags on the server and passes the result to the page.' },
+    { id: 'user', label: 'Shopper', sub: 'browser', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'Sees the old or new checkout.' },
+    { id: 'api', label: 'Checkout API', sub: 'FastAPI', kind: 'service', icon: 'cart', x: 1, y: 0, desc: 'Uses the same flag to switch backend behaviour.' },
+    { id: 'analytics', label: 'Exposure events', sub: 'Kafka → warehouse', kind: 'queue', icon: 'chart', x: 3, y: 1, desc: 'Who saw which variant, joined later with conversions and errors.' },
+    { id: 'mon', label: 'Guardrail monitor', sub: 'metrics', kind: 'worker', icon: 'pulse', x: 0, y: 2, desc: 'Watches error rate per variant and can trip the kill switch.' }
   ],
   steps: [
     {

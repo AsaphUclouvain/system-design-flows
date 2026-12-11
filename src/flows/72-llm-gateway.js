@@ -13,8 +13,8 @@ flow({
     { id: 'app', label: 'Team app', sub: 'OpenAI SDK', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Calls the gateway exactly as if it were OpenAI, with a virtual key instead of a provider key.' },
     { id: 'gw', label: 'LLM gateway', sub: 'LiteLLM-style proxy', kind: 'edge', icon: 'shield', x: 1, y: 1, desc: 'Authenticates the virtual key, enforces limits, routes to a deployment, retries and falls back, translates request formats between providers.' },
     { id: 'redis', label: 'Redis', sub: 'limits + cooldowns', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Shared counters for requests/tokens per minute and the list of deployments currently cooling down, so all gateway replicas agree.' },
-    { id: 'pa', label: 'Provider A', sub: 'gpt-4o, eu region', kind: 'external', icon: 'cloud', x: 3, y: 0, desc: 'Primary deployment for the "smart" model group.' },
-    { id: 'pb', label: 'Provider B', sub: 'claude, fallback', kind: 'external', icon: 'cloud', x: 3, y: 2, desc: 'Fallback model group, configured for when the primary group fails.' },
+    { id: 'pa', label: 'Provider A', sub: 'gpt-4o, eu region', kind: 'external', icon: 'cloud', x: 2, y: 0, desc: 'Primary deployment for the "smart" model group.' },
+    { id: 'pb', label: 'Provider B', sub: 'claude, fallback', kind: 'external', icon: 'cloud', x: 3, y: 1, desc: 'Fallback model group, configured for when the primary group fails.' },
     { id: 'logs', label: 'Spend DB', sub: 'Postgres', kind: 'db', icon: 'chart', x: 2, y: 2, desc: 'One row per call: team, model, tokens, cost, latency, status.' }
   ],
   pseudo: `

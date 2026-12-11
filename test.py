@@ -143,4 +143,10 @@ async def main():
         global FAILED; FAILED = bool(errors or res['problems'])
 
 asyncio.run(main())
+# no wire may cross another, pass through a box or lie on top of another (geometry model, then the drawn page)
+import subprocess
+for cmd in (['node', str(ROOT / 'layout_report.js')], [sys.executable, str(ROOT / 'layout_check.py')] + args):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    print('layout:', r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:])
+    if r.returncode: FAILED = True; print(r.stdout[-2000:])
 sys.exit(1 if FAILED else 0)

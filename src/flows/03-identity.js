@@ -18,13 +18,13 @@ flow({
   },
   grid: { cols: 4, rows: 2 },
   nodes: [
-    { id: 'br', label: 'Browser', sub: 'user', kind: 'client', icon: 'user', x: 0, y: 0, desc: 'The user agent. It follows redirects between your site and Google; it is where state and PKCE values must be protected.' },
-    { id: 'next', label: 'Next.js server', sub: 'route handlers', kind: 'service', x: 1, y: 0, desc: 'Your web server (Next.js route handlers or Auth.js). It is the OAuth **client**: it starts the flow, receives the callback and exchanges the code. Being a server, it can keep a client secret.' },
-    { id: 'google', label: 'Google', sub: 'authorization server', kind: 'external', x: 2, y: 0, icon: 'lock', desc: 'The identity provider. Authenticates the user, asks for consent, issues an authorization code, then tokens. Its OIDC discovery document lists every endpoint.' },
+    { id: 'br', label: 'Browser', sub: 'user', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'The user agent. It follows redirects between your site and Google; it is where state and PKCE values must be protected.' },
+    { id: 'next', label: 'Next.js server', sub: 'route handlers', kind: 'service', x: 0, y: 0, desc: 'Your web server (Next.js route handlers or Auth.js). It is the OAuth **client**: it starts the flow, receives the callback and exchanges the code. Being a server, it can keep a client secret.' },
+    { id: 'google', label: 'Google', sub: 'authorization server', kind: 'external', x: 1, y: 0, icon: 'lock', desc: 'The identity provider. Authenticates the user, asks for consent, issues an authorization code, then tokens. Its OIDC discovery document lists every endpoint.' },
     { id: 'jwks', label: 'Google JWKS', sub: 'public keys', kind: 'external', x: 3, y: 0, icon: 'lock', desc: 'The URL publishing Google\'s current public signing keys. Your backend fetches and caches them to verify ID token signatures locally.' },
     { id: 'api', label: 'Auth API', sub: 'FastAPI', kind: 'service', x: 2, y: 1, desc: 'Your backend. Verifies the ID token, finds or creates the user, and creates your own session. Google\'s tokens are used once, here, and then your session takes over.' },
     { id: 'db', label: 'Users DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Users and their linked identities (`provider`, `provider_subject`), plus refresh-token families for your own sessions.' },
-    { id: 'redis', label: 'Redis', sub: 'sessions', kind: 'cache', x: 1, y: 1, desc: 'Fast session lookup and revocation. Deleting a key signs a device out instantly.' }
+    { id: 'redis', label: 'Redis', sub: 'sessions', kind: 'cache', x: 2, y: 0, desc: 'Fast session lookup and revocation. Deleting a key signs a device out instantly.' }
   ],
   steps: [
     {
@@ -526,7 +526,7 @@ flow({
   grid: { cols: 4, rows: 2 },
   nodes: [
     { id: 'cli', label: 'API client', sub: 'key ak_live_42', kind: 'client', x: 0, y: 0, desc: 'A customer\'s script calling your public API with an API key.' },
-    { id: 'lb', label: 'Load balancer', sub: 'L7', kind: 'edge', icon: 'lb', x: 1, y: 0, desc: 'Spreads requests over 40 API instances. Each request can land on any instance, which is why a per-instance counter would be wrong.' },
+    { id: 'lb', label: 'Load balancer', sub: 'L7', kind: 'edge', icon: 'lb', x: 1, y: 1, desc: 'Spreads requests over 40 API instances. Each request can land on any instance, which is why a per-instance counter would be wrong.' },
     { id: 'mw', label: 'Rate-limit middleware', sub: 'in each FastAPI instance', kind: 'service', x: 2, y: 0, desc: 'Runs before the route handler: identifies the caller, picks the rule, asks Redis for a decision, sets headers.' },
     { id: 'redis', label: 'Redis', sub: 'buckets + Lua', kind: 'cache', x: 3, y: 0, desc: 'Holds one small hash per caller (tokens, last refill time). A Lua script reads, refills, decides and writes in one atomic step.' },
     { id: 'cfg', label: 'Plan config', sub: 'PostgreSQL → memory', kind: 'db', x: 3, y: 1, desc: 'Limits per plan and endpoint. Loaded into each instance\'s memory and refreshed every minute; never queried per request.' },

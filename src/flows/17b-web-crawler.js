@@ -22,18 +22,18 @@ flow({
     { label: 'Hosts in flight', value: '≈ 1 million', note: 'Politeness allows ~1 request per host every few seconds, so parallelism must come from many hosts.' },
     { label: 'Duplicates', value: '≈ 25–30%', note: 'Mirrors, tracking parameters, print versions. Detecting them saves index space.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
     { id: 'frontier', label: 'URL frontier', sub: 'priority + host queues', kind: 'queue', icon: 'queue', x: 0, y: 1, desc: 'Every URL to fetch, ordered by priority and grouped by host for politeness.' },
-    { id: 'robots', label: 'robots.txt cache', sub: 'Redis', kind: 'cache', icon: 'shield', x: 0, y: 0, desc: 'Parsed robots rules per host, refreshed daily.' },
+    { id: 'robots', label: 'robots.txt cache', sub: 'Redis', kind: 'cache', icon: 'shield', x: 1, y: 0, desc: 'Parsed robots rules per host, refreshed daily.' },
     { id: 'fetch', label: 'Fetcher', sub: 'async workers', kind: 'worker', icon: 'download', x: 1, y: 1, desc: 'Thousands of concurrent HTTP fetches per machine with httpx/asyncio.' },
-    { id: 'dns', label: 'DNS resolver', sub: 'local cache', kind: 'external', icon: 'dns', x: 1, y: 0, desc: 'Caching resolver; DNS would otherwise be a bottleneck.' },
+    { id: 'dns', label: 'DNS resolver', sub: 'local cache', kind: 'external', icon: 'dns', x: 2, y: 1, desc: 'Caching resolver; DNS would otherwise be a bottleneck.' },
     { id: 'site', label: 'Website', sub: 'example-blog.be', kind: 'external', icon: 'globe', x: 2, y: 0, desc: 'Somebody else\'s server, to be treated gently.' },
-    { id: 'parse', label: 'Parser', sub: 'extract + dedup', kind: 'worker', icon: 'cpu', x: 2, y: 1, desc: 'Extracts text, links and metadata; computes fingerprints.' },
+    { id: 'parse', label: 'Parser', sub: 'extract + dedup', kind: 'worker', icon: 'cpu', x: 1, y: 2, desc: 'Extracts text, links and metadata; computes fingerprints.' },
     { id: 'store', label: 'Page store', sub: 'S3 (WARC)', kind: 'storage', x: 2, y: 2, desc: 'Raw fetched pages in WARC files, for reprocessing.' },
-    { id: 'seen', label: 'Seen URLs', sub: 'Bloom + KV', kind: 'db', icon: 'hash', x: 1, y: 2, desc: 'Which URLs are already known, and fingerprints of content.' },
-    { id: 'indexer', label: 'Indexer', sub: 'segment builder', kind: 'worker', icon: 'search', x: 3, y: 1, desc: 'Builds inverted index segments from parsed documents.' },
-    { id: 'search', label: 'Search servers', sub: 'load segments', kind: 'service', icon: 'search', x: 3, y: 2, desc: 'Serve queries from the index (the full-text search flow).' }
+    { id: 'seen', label: 'Seen URLs', sub: 'Bloom + KV', kind: 'db', icon: 'hash', x: 1, y: 3, desc: 'Which URLs are already known, and fingerprints of content.' },
+    { id: 'indexer', label: 'Indexer', sub: 'segment builder', kind: 'worker', icon: 'search', x: 2, y: 3, desc: 'Builds inverted index segments from parsed documents.' },
+    { id: 'search', label: 'Search servers', sub: 'load segments', kind: 'service', icon: 'search', x: 3, y: 3, desc: 'Serve queries from the index (the full-text search flow).' }
   ],
   steps: [
     {

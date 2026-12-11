@@ -19,10 +19,10 @@ flow({
     { id: 'ingest', label: 'Ingestion worker', sub: 'parse → chunk', kind: 'worker', icon: 'tool', x: 1, y: 0, desc: 'Extracts text, cleans it, splits it into chunks, and attaches metadata (title, URL, section, ACL).' },
     { id: 'embed', label: 'Embedding model', sub: 'text → 1536-d vector', kind: 'ai', icon: 'vector', x: 2, y: 0, desc: 'Turns text into a vector so that texts with similar meaning are close together. Used for chunks offline and for questions online.' },
     { id: 'vdb', label: 'Vector + keyword index', sub: 'HNSW + BM25', kind: 'db', icon: 'db', x: 3, y: 0, desc: 'Stores each chunk\'s vector (approximate nearest-neighbour index) and its words (BM25 inverted index), plus metadata filters.' },
-    { id: 'user', label: 'Employee', sub: 'chat UI', kind: 'client', icon: 'user', x: 0, y: 2, desc: 'Asks a question in natural language.' },
-    { id: 'app', label: 'RAG service', sub: 'orchestrator', kind: 'service', icon: 'server', x: 1, y: 2, desc: 'Runs the online steps: embed, retrieve, rerank, build the prompt, call the LLM, attach citations.' },
-    { id: 'rerank', label: 'Reranker', sub: 'cross-encoder', kind: 'ai', icon: 'filter', x: 3, y: 2, desc: 'Scores each (question, chunk) pair together. Slower but much more accurate than vector similarity, so it runs only on the top candidates.' },
-    { id: 'llm', label: 'LLM', sub: 'generator', kind: 'ai', icon: 'brain', x: 4, y: 1, desc: 'Writes the answer using only the supplied passages and cites them.' }
+    { id: 'user', label: 'Employee', sub: 'chat UI', kind: 'client', icon: 'user', x: 3, y: 2, desc: 'Asks a question in natural language.' },
+    { id: 'app', label: 'RAG service', sub: 'orchestrator', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Runs the online steps: embed, retrieve, rerank, build the prompt, call the LLM, attach citations.' },
+    { id: 'rerank', label: 'Reranker', sub: 'cross-encoder', kind: 'ai', icon: 'filter', x: 4, y: 1, desc: 'Scores each (question, chunk) pair together. Slower but much more accurate than vector similarity, so it runs only on the top candidates.' },
+    { id: 'llm', label: 'LLM', sub: 'generator', kind: 'ai', icon: 'brain', x: 4, y: 2, desc: 'Writes the answer using only the supplied passages and cites them.' }
   ],
   pseudo: `
 # offline: ingestion

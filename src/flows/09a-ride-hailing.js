@@ -22,18 +22,18 @@ flow({
     { label: 'Ride requests', value: '≈ 230 / s', note: '20M trips a day ÷ 86,400 (peaks ×3).' },
     { label: 'Geo index memory', value: '≈ 100 MB', note: '1M members × about 100 bytes in a Redis GEO set; split by city anyway for load.' }
   ],
-  grid: { cols: 4, rows: 3 },
+  grid: { cols: 4, rows: 4 },
   nodes: [
-    { id: 'driver', label: 'Driver app', sub: 'mobile', kind: 'client', icon: 'car', x: 0, y: 0, desc: 'Sends location every 4 s while online; receives trip offers.' },
-    { id: 'loc', label: 'Location service', sub: 'FastAPI WS', kind: 'edge', icon: 'globe', x: 1, y: 0, desc: 'Ingests pings over WebSocket, updates the geo index, forwards to the stream.' },
-    { id: 'geo', label: 'Geo index', sub: 'Redis GEO (per city)', kind: 'cache', icon: 'globe', x: 1, y: 1, desc: 'Available drivers as a geospatial sorted set: GEOSEARCH by radius in milliseconds.' },
-    { id: 'stream', label: 'Location stream', sub: 'Kafka', kind: 'queue', x: 2, y: 0, desc: 'All pings, for trip tracking, ETAs, surge pricing and analytics.' },
-    { id: 'eta', label: 'ETA / routing', sub: 'road graph', kind: 'service', icon: 'gauge', x: 3, y: 0, desc: 'Computes driving time on the road network (straight-line distance lies: rivers, one-way streets).' },
+    { id: 'driver', label: 'Driver app', sub: 'mobile', kind: 'client', icon: 'car', x: 2, y: 1, desc: 'Sends location every 4 s while online; receives trip offers.' },
+    { id: 'loc', label: 'Location service', sub: 'FastAPI WS', kind: 'edge', icon: 'globe', x: 2, y: 0, desc: 'Ingests pings over WebSocket, updates the geo index, forwards to the stream.' },
+    { id: 'geo', label: 'Geo index', sub: 'Redis GEO (per city)', kind: 'cache', icon: 'globe', x: 3, y: 1, desc: 'Available drivers as a geospatial sorted set: GEOSEARCH by radius in milliseconds.' },
+    { id: 'stream', label: 'Location stream', sub: 'Kafka', kind: 'queue', x: 3, y: 0, desc: 'All pings, for trip tracking, ETAs, surge pricing and analytics.' },
+    { id: 'eta', label: 'ETA / routing', sub: 'road graph', kind: 'service', icon: 'gauge', x: 3, y: 2, desc: 'Computes driving time on the road network (straight-line distance lies: rivers, one-way streets).' },
     { id: 'rider', label: 'Rider app', sub: 'Next.js PWA', kind: 'client', icon: 'phone', x: 0, y: 2, desc: 'Ana requests a ride from Place de l\'Université to Ottignies station.' },
     { id: 'trips', label: 'Trip service', sub: 'FastAPI', kind: 'service', x: 1, y: 2, desc: 'Owns the trip state machine: requested → offered → accepted → arriving → on_trip → completed.' },
-    { id: 'match', label: 'Matcher', sub: 'Python workers', kind: 'worker', icon: 'cpu', x: 2, y: 1, desc: 'Finds candidates, ranks them by ETA, offers the trip to one driver at a time.' },
-    { id: 'lock', label: 'Driver locks', sub: 'Redis', kind: 'cache', icon: 'lock', x: 3, y: 1, desc: 'SET NX with a TTL: the first matcher to lock a driver wins; others skip that driver.' },
-    { id: 'db', label: 'Trips DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'Durable trip records, fares and history.' }
+    { id: 'match', label: 'Matcher', sub: 'Python workers', kind: 'worker', icon: 'cpu', x: 2, y: 2, desc: 'Finds candidates, ranks them by ETA, offers the trip to one driver at a time.' },
+    { id: 'lock', label: 'Driver locks', sub: 'Redis', kind: 'cache', icon: 'lock', x: 3, y: 3, desc: 'SET NX with a TTL: the first matcher to lock a driver wins; others skip that driver.' },
+    { id: 'db', label: 'Trips DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 3, desc: 'Durable trip records, fares and history.' }
   ],
   steps: [
     {

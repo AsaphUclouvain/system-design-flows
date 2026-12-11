@@ -11,11 +11,11 @@ flow({
   grid: { cols: 4, rows: 3 },
   nodes: [
     { id: 'data', label: 'Dataset builder', sub: 'chats → JSONL', kind: 'worker', icon: 'filter', x: 0, y: 1, desc: 'Cleans past chats, removes personal data, formats them as prompt/response pairs, splits train and test.' },
-    { id: 'base', label: 'Base model', sub: '8B, frozen, 4-bit', kind: 'storage', icon: 'box', x: 1, y: 0, desc: 'The pretrained weights. Never updated. In QLoRA they are stored in 4-bit NF4 to save memory.' },
+    { id: 'base', label: 'Base model', sub: '8B, frozen, 4-bit', kind: 'storage', icon: 'box', x: 0, y: 0, desc: 'The pretrained weights. Never updated. In QLoRA they are stored in 4-bit NF4 to save memory.' },
     { id: 'train', label: 'Trainer', sub: 'PEFT on 1 GPU', kind: 'ai', icon: 'gpu', x: 1, y: 1, desc: 'Runs forward and backward passes; gradients flow through the frozen weights into the adapters only.' },
-    { id: 'eval', label: 'Eval harness', sub: 'held-out set', kind: 'worker', icon: 'check', x: 2, y: 2, desc: 'Compares base vs base+adapter on unseen chats with automatic metrics and an LLM judge.' },
-    { id: 'reg', label: 'Adapter registry', sub: 'object storage', kind: 'storage', icon: 'folder', x: 3, y: 1, desc: 'Versioned adapter files with their eval scores.' },
-    { id: 'srv', label: 'Inference server', sub: 'multi-LoRA', kind: 'service', icon: 'server', x: 3, y: 0, desc: 'One copy of the base model in GPU memory, many small adapters loaded on demand per request.' }
+    { id: 'eval', label: 'Eval harness', sub: 'held-out set', kind: 'worker', icon: 'check', x: 1, y: 2, desc: 'Compares base vs base+adapter on unseen chats with automatic metrics and an LLM judge.' },
+    { id: 'reg', label: 'Adapter registry', sub: 'object storage', kind: 'storage', icon: 'folder', x: 2, y: 2, desc: 'Versioned adapter files with their eval scores.' },
+    { id: 'srv', label: 'Inference server', sub: 'multi-LoRA', kind: 'service', icon: 'server', x: 3, y: 2, desc: 'One copy of the base model in GPU memory, many small adapters loaded on demand per request.' }
   ],
   pseudo: `
 ds = load_jsonl("support.jsonl").train_test_split(test_size=0.1)

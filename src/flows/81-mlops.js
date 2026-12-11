@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'sched', label: 'Orchestrator', sub: 'Airflow / Kubeflow', kind: 'worker', icon: 'clock', x: 0, y: 1, desc: 'Runs the pipeline on a schedule or on a trigger: validate data, train, evaluate, register.' },
-    { id: 'train', label: 'Training job', sub: 'GPU/CPU cluster', kind: 'ai', icon: 'cpu', x: 1, y: 0, desc: 'Trains on the latest data window and evaluates on a held-out recent period.' },
-    { id: 'track', label: 'Tracking + registry', sub: 'MLflow', kind: 'db', icon: 'folder', x: 2, y: 0, desc: 'Stores each run\'s parameters, metrics and artifacts, and versioned registered models with aliases such as "champion".' },
-    { id: 'srv', label: 'Model serving', sub: 'v7 95% / v8 5%', kind: 'service', icon: 'server', x: 2, y: 1, desc: 'Serves predictions; can split traffic between versions.' },
-    { id: 'app', label: 'Shop backend', sub: 'asks for forecasts', kind: 'client', icon: 'building', x: 3, y: 1, desc: 'Calls the model to plan stock.' },
-    { id: 'mon', label: 'Monitor', sub: 'drift + accuracy', kind: 'worker', icon: 'chart', x: 1, y: 2, desc: 'Compares live input distributions with training data and, once true values arrive, live error with offline error.' }
+    { id: 'sched', label: 'Orchestrator', sub: 'Airflow / Kubeflow', kind: 'worker', icon: 'clock', x: 0, y: 2, desc: 'Runs the pipeline on a schedule or on a trigger: validate data, train, evaluate, register.' },
+    { id: 'train', label: 'Training job', sub: 'GPU/CPU cluster', kind: 'ai', icon: 'cpu', x: 1, y: 1, desc: 'Trains on the latest data window and evaluates on a held-out recent period.' },
+    { id: 'track', label: 'Tracking + registry', sub: 'MLflow', kind: 'db', icon: 'folder', x: 2, y: 1, desc: 'Stores each run\'s parameters, metrics and artifacts, and versioned registered models with aliases such as "champion".' },
+    { id: 'srv', label: 'Model serving', sub: 'v7 95% / v8 5%', kind: 'service', icon: 'server', x: 3, y: 1, desc: 'Serves predictions; can split traffic between versions.' },
+    { id: 'app', label: 'Shop backend', sub: 'asks for forecasts', kind: 'client', icon: 'building', x: 2, y: 0, desc: 'Calls the model to plan stock.' },
+    { id: 'mon', label: 'Monitor', sub: 'drift + accuracy', kind: 'worker', icon: 'chart', x: 3, y: 2, desc: 'Compares live input distributions with training data and, once true values arrive, live error with offline error.' }
   ],
   pseudo: `
 with mlflow.start_run():

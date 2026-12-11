@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'user', label: 'User', sub: 'chat', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Sends a message.' },
-    { id: 'rules', label: 'Rules + PII redactor', sub: 'regex, NER', kind: 'edge', icon: 'filter', x: 1, y: 1, desc: 'Fast deterministic checks: size limits, blocked terms, and detection of emails, phone numbers and card numbers, which are replaced with placeholders.' },
-    { id: 'cls', label: 'Safety classifier', sub: 'Llama Guard-style', kind: 'ai', icon: 'shield', x: 1, y: 0, desc: 'A small LLM fine-tuned to label a prompt or a response as safe or unsafe, with the violated categories from a taxonomy.' },
+    { id: 'user', label: 'User', sub: 'chat', kind: 'client', icon: 'user', x: 0, y: 0, desc: 'Sends a message.' },
+    { id: 'rules', label: 'Rules + PII redactor', sub: 'regex, NER', kind: 'edge', icon: 'filter', x: 1, y: 0, desc: 'Fast deterministic checks: size limits, blocked terms, and detection of emails, phone numbers and card numbers, which are replaced with placeholders.' },
+    { id: 'cls', label: 'Safety classifier', sub: 'Llama Guard-style', kind: 'ai', icon: 'shield', x: 2, y: 0, desc: 'A small LLM fine-tuned to label a prompt or a response as safe or unsafe, with the violated categories from a taxonomy.' },
     { id: 'llm', label: 'Main LLM', sub: 'the product model', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Generates the answer. Has its own safety training, but the app does not rely on it alone.' },
-    { id: 'val', label: 'Output validator', sub: 'schema + moderation', kind: 'worker', icon: 'check', x: 3, y: 1, desc: 'Checks the answer against a JSON Schema and runs the safety classifier on the response.' },
-    { id: 'log', label: 'Review queue', sub: 'trust & safety', kind: 'db', icon: 'log', x: 3, y: 2, desc: 'Blocked items with category and score, sampled for human review to tune thresholds.' }
+    { id: 'val', label: 'Output validator', sub: 'schema + moderation', kind: 'worker', icon: 'check', x: 2, y: 2, desc: 'Checks the answer against a JSON Schema and runs the safety classifier on the response.' },
+    { id: 'log', label: 'Review queue', sub: 'trust & safety', kind: 'db', icon: 'log', x: 3, y: 1, desc: 'Blocked items with category and score, sampled for human review to tune thresholds.' }
   ],
   pseudo: `
 text, pii = redact(msg)                       # "email me at <EMAIL_1>"

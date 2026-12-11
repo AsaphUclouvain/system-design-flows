@@ -12,9 +12,9 @@ flow({
   nodes: [
     { id: 'user', label: 'User', sub: 'help bot', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Asks a support question.' },
     { id: 'app', label: 'Bot backend', sub: 'cache layer', kind: 'service', icon: 'server', x: 1, y: 1, desc: 'Tries the exact cache, then the semantic cache, then the LLM.' },
-    { id: 'exact', label: 'Exact cache', sub: 'Redis, hash key', kind: 'cache', icon: 'cache', x: 1, y: 0, desc: 'Key = hash of normalised prompt + model + tenant. Cheapest check, zero false hits.' },
-    { id: 'emb', label: 'Embedding model', sub: 'small, fast', kind: 'ai', icon: 'vector', x: 2, y: 0, desc: 'Turns the question into a vector so similar meanings land close together.' },
-    { id: 'vec', label: 'Semantic cache', sub: 'vector index', kind: 'db', icon: 'vector', x: 3, y: 1, desc: 'Stores (question vector, question, answer, tenant, created_at). Finds the nearest stored question.' },
+    { id: 'exact', label: 'Exact cache', sub: 'Redis, hash key', kind: 'cache', icon: 'cache', x: 2, y: 0, desc: 'Key = hash of normalised prompt + model + tenant. Cheapest check, zero false hits.' },
+    { id: 'emb', label: 'Embedding model', sub: 'small, fast', kind: 'ai', icon: 'vector', x: 3, y: 1, desc: 'Turns the question into a vector so similar meanings land close together.' },
+    { id: 'vec', label: 'Semantic cache', sub: 'vector index', kind: 'db', icon: 'vector', x: 1, y: 2, desc: 'Stores (question vector, question, answer, tenant, created_at). Finds the nearest stored question.' },
     { id: 'llm', label: 'LLM', sub: 'slow + paid', kind: 'ai', icon: 'brain', x: 2, y: 2, desc: 'Called only on a miss.' }
   ],
   pseudo: `

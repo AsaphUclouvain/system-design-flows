@@ -24,13 +24,13 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'pod', label: 'Orders API pod', sub: 'FastAPI', kind: 'service', icon: 'server', x: 0, y: 1, desc: 'Needs ids for new orders. Starts with no worker number.' },
+    { id: 'pod', label: 'Orders API pod', sub: 'FastAPI', kind: 'service', icon: 'server', x: 0, y: 0, desc: 'Needs ids for new orders. Starts with no worker number.' },
     { id: 'coord', label: 'Coordinator', sub: 'etcd / Redis', kind: 'db', icon: 'lock', x: 1, y: 0, desc: 'Hands out worker numbers 0–1023 as leases.' },
     { id: 'gen', label: 'ID generator', sub: 'in-process', kind: 'worker', icon: 'hash', x: 1, y: 1, desc: 'A tiny library in the pod: time, worker id and sequence packed into 64 bits.' },
-    { id: 'clock', label: 'System clock', sub: 'NTP-synced', kind: 'external', icon: 'clock', x: 1, y: 2, desc: 'Milliseconds since the epoch. Usually right, occasionally adjusted.' },
-    { id: 'db', label: 'Orders table', sub: 'PostgreSQL', kind: 'db', x: 2, y: 1, desc: 'BIGINT primary key; ids arrive in nearly increasing order.' },
-    { id: 'client', label: 'Next.js app', sub: 'browser', kind: 'client', x: 3, y: 1, desc: 'Displays the order and its id.' },
-    { id: 'ops', label: 'Support tool', sub: 'id decoder', kind: 'client', icon: 'user', x: 3, y: 0, desc: 'Decodes an id into time and worker for debugging.' }
+    { id: 'clock', label: 'System clock', sub: 'NTP-synced', kind: 'external', icon: 'clock', x: 3, y: 1, desc: 'Milliseconds since the epoch. Usually right, occasionally adjusted.' },
+    { id: 'db', label: 'Orders table', sub: 'PostgreSQL', kind: 'db', x: 2, y: 2, desc: 'BIGINT primary key; ids arrive in nearly increasing order.' },
+    { id: 'client', label: 'Next.js app', sub: 'browser', kind: 'client', x: 1, y: 2, desc: 'Displays the order and its id.' },
+    { id: 'ops', label: 'Support tool', sub: 'id decoder', kind: 'client', icon: 'user', x: 0, y: 1, desc: 'Decodes an id into time and worker for debugging.' }
   ],
   steps: [
     {

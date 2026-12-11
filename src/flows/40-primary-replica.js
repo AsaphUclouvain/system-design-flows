@@ -26,9 +26,9 @@ flow({
   nodes: [
     { id: 'app', label: 'Order API', sub: 'FastAPI', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'The application. It does not know which database is which: it talks to the router.' },
     { id: 'router', label: 'Query router', sub: 'proxy / driver', kind: 'edge', icon: 'split', x: 1, y: 1, desc: 'Sends writes and transactions to the primary, plain reads to a replica. Can be a proxy (ProxySQL, Pgpool-II) or logic in the app\'s data layer.' },
-    { id: 'primary', label: 'Primary', sub: 'PostgreSQL, read-write', kind: 'db', icon: 'db', x: 2, y: 1, desc: 'The single leader. The only node that accepts writes. Every change is first appended to its write-ahead log (WAL).' },
-    { id: 'wal', label: 'WAL sender', sub: 'streams log records', kind: 'worker', icon: 'log', x: 2, y: 0, desc: 'One process per connected standby. Reads new WAL from the primary and streams it over a replication connection.' },
-    { id: 'r1', label: 'Replica 1', sub: 'hot standby, zone b', kind: 'db', icon: 'db', x: 3, y: 0, desc: 'Read-only copy. Receives WAL, writes it to disk, replays it. Can be the synchronous standby.' },
+    { id: 'primary', label: 'Primary', sub: 'PostgreSQL, read-write', kind: 'db', icon: 'db', x: 2, y: 0, desc: 'The single leader. The only node that accepts writes. Every change is first appended to its write-ahead log (WAL).' },
+    { id: 'wal', label: 'WAL sender', sub: 'streams log records', kind: 'worker', icon: 'log', x: 2, y: 2, desc: 'One process per connected standby. Reads new WAL from the primary and streams it over a replication connection.' },
+    { id: 'r1', label: 'Replica 1', sub: 'hot standby, zone b', kind: 'db', icon: 'db', x: 2, y: 1, desc: 'Read-only copy. Receives WAL, writes it to disk, replays it. Can be the synchronous standby.' },
     { id: 'r2', label: 'Replica 2', sub: 'hot standby, zone c', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'Second read-only copy, asynchronous. Usually a few milliseconds behind; more under load.' }
   ],
   pseudo: `

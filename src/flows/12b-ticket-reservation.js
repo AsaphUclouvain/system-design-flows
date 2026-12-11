@@ -24,15 +24,15 @@ flow({
   ],
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'fan', label: 'Fan browser', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'A fan who opened the event page a minute before the sale.' },
-    { id: 'wr', label: 'Waiting room', sub: 'edge worker', kind: 'edge', icon: 'ticket', x: 1, y: 0, desc: 'Gives everyone a queue position and admits a fixed number per minute with a signed pass.' },
-    { id: 'qstore', label: 'Queue store', sub: 'Redis', kind: 'cache', x: 1, y: 1, desc: 'Sorted set of queue positions and the admission counter.' },
-    { id: 'api', label: 'Booking API', sub: 'FastAPI', kind: 'service', x: 2, y: 0, desc: 'Seat map, holds and orders. Only reachable with a valid admission pass.' },
-    { id: 'holds', label: 'Seat holds', sub: 'Redis', kind: 'cache', icon: 'lock', x: 2, y: 1, desc: 'One key per seat with an expiry: the fast, contended part.' },
-    { id: 'db', label: 'Bookings DB', sub: 'PostgreSQL', kind: 'db', x: 3, y: 1, desc: 'Source of truth for sold seats, with a unique constraint per event seat.' },
-    { id: 'pay', label: 'Payments', sub: 'Stripe', kind: 'external', icon: 'card', x: 3, y: 0, desc: 'Card payment for the order.' },
-    { id: 'sweeper', label: 'Expiry sweeper', sub: 'worker', kind: 'worker', icon: 'clock', x: 2, y: 2, desc: 'Cancels orders whose hold ran out and publishes freed seats.' },
-    { id: 'live', label: 'Seat updates', sub: 'SSE fan-out', kind: 'service', icon: 'pulse', x: 0, y: 2, desc: 'Pushes seat changes to fans looking at the map.' }
+    { id: 'fan', label: 'Fan browser', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'A fan who opened the event page a minute before the sale.' },
+    { id: 'wr', label: 'Waiting room', sub: 'edge worker', kind: 'edge', icon: 'ticket', x: 1, y: 2, desc: 'Gives everyone a queue position and admits a fixed number per minute with a signed pass.' },
+    { id: 'qstore', label: 'Queue store', sub: 'Redis', kind: 'cache', x: 2, y: 2, desc: 'Sorted set of queue positions and the admission counter.' },
+    { id: 'api', label: 'Booking API', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Seat map, holds and orders. Only reachable with a valid admission pass.' },
+    { id: 'holds', label: 'Seat holds', sub: 'Redis', kind: 'cache', icon: 'lock', x: 2, y: 0, desc: 'One key per seat with an expiry: the fast, contended part.' },
+    { id: 'db', label: 'Bookings DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 1, desc: 'Source of truth for sold seats, with a unique constraint per event seat.' },
+    { id: 'pay', label: 'Payments', sub: 'Stripe', kind: 'external', icon: 'card', x: 1, y: 1, desc: 'Card payment for the order.' },
+    { id: 'sweeper', label: 'Expiry sweeper', sub: 'worker', kind: 'worker', icon: 'clock', x: 3, y: 1, desc: 'Cancels orders whose hold ran out and publishes freed seats.' },
+    { id: 'live', label: 'Seat updates', sub: 'SSE fan-out', kind: 'service', icon: 'pulse', x: 0, y: 0, desc: 'Pushes seat changes to fans looking at the map.' }
   ],
   steps: [
     {

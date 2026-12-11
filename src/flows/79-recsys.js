@@ -12,10 +12,10 @@ flow({
   nodes: [
     { id: 'app', label: 'Mobile app', sub: 'home screen', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Requests a feed and reports what the user saw and did.' },
     { id: 'rec', label: 'Recommendation service', sub: 'orchestrates funnel', kind: 'service', icon: 'server', x: 1, y: 1, desc: 'Calls retrievers, fetches features, calls the ranker, applies rules.' },
-    { id: 'ann', label: 'Candidate retrievers', sub: 'two-tower ANN + others', kind: 'db', icon: 'vector', x: 1, y: 0, desc: 'Nearest-neighbour search between the user embedding and 10M item embeddings, plus simpler sources (subscriptions, trending).' },
-    { id: 'fs', label: 'Feature store', sub: 'online, Redis', kind: 'cache', icon: 'layers', x: 2, y: 0, desc: 'Fresh per-user and per-item features: watch history, item click-through rate in the last hour, creator stats.' },
+    { id: 'ann', label: 'Candidate retrievers', sub: 'two-tower ANN + others', kind: 'db', icon: 'vector', x: 2, y: 0, desc: 'Nearest-neighbour search between the user embedding and 10M item embeddings, plus simpler sources (subscriptions, trending).' },
+    { id: 'fs', label: 'Feature store', sub: 'online, Redis', kind: 'cache', icon: 'layers', x: 2, y: 2, desc: 'Fresh per-user and per-item features: watch history, item click-through rate in the last hour, creator stats.' },
     { id: 'rank', label: 'Ranking model', sub: 'deep net on GPU', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Predicts for each candidate the probability of click, watch time, like; combines them into one score.' },
-    { id: 'log', label: 'Event log', sub: 'Kafka → lake', kind: 'queue', icon: 'queue', x: 2, y: 2, desc: 'Impressions and interactions, joined with the features used at serving time to make training data.' }
+    { id: 'log', label: 'Event log', sub: 'Kafka → lake', kind: 'queue', icon: 'queue', x: 1, y: 2, desc: 'Impressions and interactions, joined with the features used at serving time to make training data.' }
   ],
   pseudo: `
 u = user_tower(user_features)                     # embedding, cached

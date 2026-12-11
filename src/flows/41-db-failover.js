@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'app', label: 'Order API', sub: 'connects via VIP', kind: 'client', icon: 'laptop', x: 0, y: 1, desc: 'Connects to a stable address (virtual IP, DNS name or proxy) that always points to whoever holds the leader key.' },
-    { id: 'proxy', label: 'HAProxy', sub: 'checks /primary', kind: 'edge', icon: 'split', x: 1, y: 1, desc: 'Health-checks each node\'s Patroni REST endpoint and only routes writes to the node that answers 200 on /primary.' },
-    { id: 'p', label: 'pg-1 (primary)', sub: 'Patroni + PostgreSQL', kind: 'db', icon: 'db', x: 2, y: 0, desc: 'Current leader. Its Patroni agent renews the leader key every loop (default 10 s). If it cannot renew, it demotes itself.' },
-    { id: 'r1', label: 'pg-2 (replica)', sub: 'lag 0 MB', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'Streaming replica with an agent that watches the leader key.' },
-    { id: 'r2', label: 'pg-3 (replica)', sub: 'lag 40 MB', kind: 'db', icon: 'db', x: 3, y: 2, desc: 'A replica that fell behind during a backup. Too far behind to be a safe leader.' },
-    { id: 'dcs', label: 'etcd', sub: '3-node consensus store', kind: 'cache', icon: 'lock', x: 3, y: 0, desc: 'Distributed configuration store. Holds /service/shop/leader with a TTL. Uses Raft itself, so it stays correct as long as a majority of its nodes are up.' }
+    { id: 'app', label: 'Order API', sub: 'connects via VIP', kind: 'client', icon: 'laptop', x: 0, y: 0, desc: 'Connects to a stable address (virtual IP, DNS name or proxy) that always points to whoever holds the leader key.' },
+    { id: 'proxy', label: 'HAProxy', sub: 'checks /primary', kind: 'edge', icon: 'split', x: 2, y: 1, desc: 'Health-checks each node\'s Patroni REST endpoint and only routes writes to the node that answers 200 on /primary.' },
+    { id: 'p', label: 'pg-1 (primary)', sub: 'Patroni + PostgreSQL', kind: 'db', icon: 'db', x: 1, y: 0, desc: 'Current leader. Its Patroni agent renews the leader key every loop (default 10 s). If it cannot renew, it demotes itself.' },
+    { id: 'r1', label: 'pg-2 (replica)', sub: 'lag 0 MB', kind: 'db', icon: 'db', x: 3, y: 1, desc: 'Streaming replica with an agent that watches the leader key.' },
+    { id: 'r2', label: 'pg-3 (replica)', sub: 'lag 40 MB', kind: 'db', icon: 'db', x: 2, y: 2, desc: 'A replica that fell behind during a backup. Too far behind to be a safe leader.' },
+    { id: 'dcs', label: 'etcd', sub: '3-node consensus store', kind: 'cache', icon: 'lock', x: 2, y: 0, desc: 'Distributed configuration store. Holds /service/shop/leader with a TTL. Uses Raft itself, so it stays correct as long as a majority of its nodes are up.' }
   ],
   pseudo: `
 # every agent, every loop_wait (10 s)

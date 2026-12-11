@@ -10,12 +10,12 @@ flow({
   },
   grid: { cols: 4, rows: 3 },
   nodes: [
-    { id: 'phone', label: 'Phone app', sub: 'mic + speaker', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'Captures audio, plays the reply, and sends audio continuously, including while the assistant talks.' },
-    { id: 'rtc', label: 'Media server', sub: 'WebRTC, Opus', kind: 'edge', icon: 'globe', x: 1, y: 1, desc: 'Receives 20 ms Opus audio frames over UDP, handles jitter and packet loss, and sends audio back.' },
-    { id: 'vad', label: 'VAD / turn detector', sub: 'small model', kind: 'worker', icon: 'mic', x: 1, y: 0, desc: 'Decides when the user is speaking and when they have finished their turn.' },
-    { id: 'asr', label: 'Streaming ASR', sub: 'speech → text', kind: 'ai', icon: 'mic', x: 2, y: 0, desc: 'Turns audio into text incrementally, with partial and final results.' },
-    { id: 'llm', label: 'LLM', sub: 'streams tokens', kind: 'ai', icon: 'brain', x: 3, y: 1, desc: 'Generates the reply token by token.' },
-    { id: 'tts', label: 'Streaming TTS', sub: 'text → speech', kind: 'ai', icon: 'speaker', x: 2, y: 2, desc: 'Synthesizes audio sentence by sentence as text arrives.' }
+    { id: 'phone', label: 'Phone app', sub: 'mic + speaker', kind: 'client', icon: 'phone', x: 1, y: 2, desc: 'Captures audio, plays the reply, and sends audio continuously, including while the assistant talks.' },
+    { id: 'rtc', label: 'Media server', sub: 'WebRTC, Opus', kind: 'edge', icon: 'globe', x: 0, y: 1, desc: 'Receives 20 ms Opus audio frames over UDP, handles jitter and packet loss, and sends audio back.' },
+    { id: 'vad', label: 'VAD / turn detector', sub: 'small model', kind: 'worker', icon: 'mic', x: 1, y: 1, desc: 'Decides when the user is speaking and when they have finished their turn.' },
+    { id: 'asr', label: 'Streaming ASR', sub: 'speech → text', kind: 'ai', icon: 'mic', x: 1, y: 0, desc: 'Turns audio into text incrementally, with partial and final results.' },
+    { id: 'llm', label: 'LLM', sub: 'streams tokens', kind: 'ai', icon: 'brain', x: 2, y: 1, desc: 'Generates the reply token by token.' },
+    { id: 'tts', label: 'Streaming TTS', sub: 'text → speech', kind: 'ai', icon: 'speaker', x: 3, y: 2, desc: 'Synthesizes audio sentence by sentence as text arrives.' }
   ],
   pseudo: `
 for frame in rtc.audio_in():                      # 20 ms Opus frames

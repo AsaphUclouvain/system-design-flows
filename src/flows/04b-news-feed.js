@@ -23,17 +23,17 @@ flow({
     { label: 'Timeline writes', value: '≈ 230,000 / s', note: '1,160 posts × 200 followers on average. That is why celebrities are left out of fan-out.' },
     { label: 'Timeline memory', value: '≈ 320 GB raw', note: '50M timelines × 800 entries × 8-byte id; sorted-set overhead roughly doubles it, so shard Redis.' }
   ],
-  grid: { cols: 5, rows: 2 },
+  grid: { cols: 5, rows: 3 },
   nodes: [
     { id: 'app', label: 'Maya\'s app', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 0, desc: 'The author. Posts a photo with a caption.' },
     { id: 'reader', label: 'Leo\'s app', sub: 'Next.js', kind: 'client', icon: 'phone', x: 0, y: 1, desc: 'A follower of Maya and of one celebrity. Opens the home feed.' },
     { id: 'posts', label: 'Post service', sub: 'FastAPI', kind: 'service', x: 1, y: 0, desc: 'Creates posts and publishes a PostCreated event through the outbox.' },
     { id: 'pdb', label: 'Posts DB', sub: 'PostgreSQL', kind: 'db', x: 2, y: 0, desc: 'Posts, sharded by author id. Source of truth for content.' },
     { id: 'kafka', label: 'Post events', sub: 'Kafka', kind: 'queue', x: 3, y: 0, desc: 'PostCreated events, partitioned by author id.' },
-    { id: 'fan', label: 'Fan-out workers', sub: 'Python', kind: 'worker', x: 4, y: 0, desc: 'For each new post, push its id into each active follower\'s timeline, unless the author is a celebrity.' },
-    { id: 'graph', label: 'Social graph', sub: 'PostgreSQL', kind: 'db', icon: 'spider', x: 4, y: 1, desc: 'Who follows whom, indexed both ways, plus cached follower counts.' },
+    { id: 'fan', label: 'Fan-out workers', sub: 'Python', kind: 'worker', x: 3, y: 2, desc: 'For each new post, push its id into each active follower\'s timeline, unless the author is a celebrity.' },
+    { id: 'graph', label: 'Social graph', sub: 'PostgreSQL', kind: 'db', icon: 'spider', x: 4, y: 2, desc: 'Who follows whom, indexed both ways, plus cached follower counts.' },
     { id: 'tl', label: 'Timelines', sub: 'Redis', kind: 'cache', x: 3, y: 1, desc: 'One sorted set per user: post ids scored by time, capped at 800 entries.' },
-    { id: 'pcache', label: 'Post cache', sub: 'Redis', kind: 'cache', x: 2, y: 1, desc: 'Post bodies and counters by id, so hydrating a page is one MGET.' },
+    { id: 'pcache', label: 'Post cache', sub: 'Redis', kind: 'cache', x: 2, y: 2, desc: 'Post bodies and counters by id, so hydrating a page is one MGET.' },
     { id: 'feed', label: 'Feed service', sub: 'FastAPI', kind: 'service', x: 1, y: 1, desc: 'Builds a page of the feed: reads the timeline, merges celebrity posts, ranks, hydrates.' }
   ],
   steps: [
